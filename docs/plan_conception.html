@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de conception — Détection de somnolence au volant</title>
+<style>
+:root{
+  --fond:#0b0e14;--fond-2:#0f131b;--carte:#12161f;--carte-2:#161b26;
+  --bord:#232a38;--bord-vif:#2f3849;--texte:#cfd6e4;--texte-2:#9aa3b2;
+  --faible:#6d7789;--accent:#22e0c8;--accent-sombre:#0e3f3a;
+  --vert:#2fd66f;--orange:#ffa726;--rouge:#ff5252;--gris:#9aa3b2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--fond);color:var(--texte);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:15px;line-height:1.65;padding-bottom:80px}
+code,.mono{font-family:"Cascadia Mono",Consolas,"Courier New",monospace}
+.page{max-width:1180px;margin:0 auto;padding:0 26px}
+header{border-bottom:1px solid var(--bord);background:linear-gradient(180deg,#0d1119 0%,var(--fond) 100%);padding:34px 0 26px;margin-bottom:26px}
+.centre{text-align:center}
+.etiquette{display:inline-block;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent-sombre);background:#0c1a1a;padding:5px 14px;border-radius:20px;margin-bottom:14px}
+h1{font-size:31px;font-weight:650;letter-spacing:.3px;margin-bottom:8px;color:#eef2f8}
+.sous-titre{color:var(--texte-2);font-size:15px;max-width:820px;margin:0 auto}
+.chips{margin-top:18px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.chip{font-size:12px;color:var(--texte-2);background:var(--carte);border:1px solid var(--bord);border-radius:6px;padding:5px 11px}
+.chip b{color:var(--accent);font-weight:600}
+nav.sommaire{background:var(--carte);border:1px solid var(--bord);border-radius:10px;padding:16px 22px;margin-bottom:34px}
+nav.sommaire .titre{font-size:11px;letter-spacing:2px;color:var(--faible);text-transform:uppercase;margin-bottom:10px}
+nav.sommaire ol{columns:2;column-gap:36px;padding-left:20px}
+nav.sommaire li{margin-bottom:5px;font-size:14px}
+nav.sommaire a{color:var(--texte-2);text-decoration:none}
+nav.sommaire a:hover{color:var(--accent)}
+section{margin-bottom:46px}
+h2{font-size:21px;font-weight:650;color:#e8edf5;border-left:3px solid var(--accent);padding-left:13px;margin-bottom:6px}
+h2 .num{color:var(--accent);font-weight:600;margin-right:6px}
+.intro-section{color:var(--texte-2);font-size:14px;margin-bottom:18px;padding-left:16px}
+h3{font-size:16px;color:#dfe5ef;margin:24px 0 10px;font-weight:600}
+h4{font-size:14px;color:var(--accent);margin:18px 0 8px;font-weight:600;letter-spacing:.4px}
+p{margin-bottom:10px}
+ul,ol{margin:0 0 12px 22px}
+li{margin-bottom:5px}
+.surligne{color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:13.5px;background:var(--carte);border:1px solid var(--bord);border-radius:8px;overflow:hidden}
+th{background:#0e121b;color:var(--accent);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;text-align:left;padding:9px 11px;border-bottom:1px solid var(--bord-vif);font-weight:600}
+td{padding:8px 11px;border-bottom:1px solid #1a2030;vertical-align:top;color:var(--texte-2)}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--texte)}
+td code{color:#a8e6ff;font-size:12.5px}
+.gras{color:#e8edf5;font-weight:600}
+.petit{font-size:12px;color:var(--faible)}
+.center{text-align:center}
+.vert{color:var(--vert)}.orange{color:var(--orange)}.rouge{color:var(--rouge)}.accent{color:var(--accent)}
+.pipeline{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;background:var(--fond-2);border:1px solid var(--bord);border-radius:10px;padding:16px;margin:14px 0 8px}
+.etape-pipe{background:var(--carte-2);border:1px solid var(--bord-vif);border-radius:8px;padding:10px 12px;min-width:118px;flex:1}
+.etape-pipe .n{font-size:10px;letter-spacing:1.5px;color:var(--accent);text-transform:uppercase}
+.etape-pipe .t{font-size:13.5px;color:#e8edf5;font-weight:600;margin:2px 0 4px}
+.etape-pipe .d{font-size:11.5px;color:var(--faible);line-height:1.45}
+.fleche{display:flex;align-items:center;color:var(--accent);font-size:17px;padding:0 2px}
+.source{background:var(--accent-sombre);border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:10px 13px;font-size:12.5px;font-weight:600;display:flex;align-items:center}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:14px 0}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:10px;padding:15px 17px}
+.carte .h{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--faible);margin-bottom:7px}
+.carte .v{font-size:23px;font-weight:650;color:var(--accent)}
+.carte .s{font-size:12.5px;color:var(--texte-2);margin-top:4px}
+.carte.etat .v{color:var(--vert)}
+.bloc-etape{background:var(--carte);border:1px solid var(--bord);border-left:3px solid var(--bord-vif);border-radius:8px;padding:14px 17px;margin-bottom:12px}
+.bloc-etape.critique{border-left-color:var(--rouge)}
+.bloc-etape .titre-bloc{font-weight:650;color:#e8edf5;font-size:15px;margin-bottom:8px}
+.bloc-etape .titre-bloc .badge{font-size:10px;letter-spacing:1px;background:#1b2230;color:var(--accent);border:1px solid var(--bord-vif);border-radius:4px;padding:2px 7px;margin-left:8px;vertical-align:middle}
+.grille-es{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:9px;margin-top:8px}
+.mini{background:var(--fond-2);border:1px solid var(--bord);border-radius:6px;padding:8px 11px}
+.mini .l{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--faible);margin-bottom:3px}
+.mini .c{font-size:13px;color:var(--texte)}
+.mini.imp{border-color:#4a1d22;background:#170f11}
+.mini.imp .l{color:var(--rouge)}
+pre.arbo{background:var(--fond-2);border:1px solid var(--bord);border-radius:10px;padding:18px 22px;font-size:13px;line-height:1.75;overflow-x:auto;color:var(--texte-2)}
+pre.arbo b{color:#e8edf5;font-weight:600}
+pre.arbo .c-dir{color:var(--accent)}
+pre.arbo .c-f{color:#a8e6ff}
+pre.arbo .c-com{color:var(--faible)}
+pre.arbo .c-gen{color:var(--orange)}
+.fiche{background:var(--carte);border:1px solid var(--bord);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.fiche .entete{background:#0e121b;border-bottom:1px solid var(--bord);padding:11px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.fiche .nom{font-family:Consolas,monospace;font-size:15px;color:var(--accent);font-weight:600}
+.fiche .meta{font-size:11.5px;color:var(--faible)}
+.fiche .corps{padding:13px 16px}
+.fiche .ligne{display:grid;grid-template-columns:110px 1fr;gap:10px;margin-bottom:7px;font-size:13.5px}
+.fiche .cle{font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--faible);padding-top:3px}
+.fiche .val{color:var(--texte-2)}
+.fiche .val b{color:#dfe5ef;font-weight:600}
+.attributs{display:flex;flex-wrap:wrap;gap:6px}
+.attributs span{background:var(--fond-2);border:1px solid var(--bord);border-radius:5px;padding:3px 8px;font-family:Consolas,monospace;font-size:12px;color:#a8e6ff}
+.note{background:#0c1a1a;border:1px solid var(--accent-sombre);border-left:3px solid var(--accent);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:13.5px;color:var(--texte-2)}
+.note b{color:var(--accent)}
+.alerte-note{background:#170f11;border:1px solid #4a1d22;border-left:3px solid var(--rouge);border-radius:8px;padding:12px 16px;margin:14px 0;font-size:13.5px;color:var(--texte-2)}
+.alerte-note b{color:var(--rouge)}
+footer{border-top:1px solid var(--bord);margin-top:50px;padding-top:22px;color:var(--faible);font-size:13px;text-align:center}
+@media (max-width:760px){nav.sommaire ol{columns:1}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="page centre">
+    <div class="etiquette">Phase 1 — Plan de conception (avant tout code)</div>
+    <h1>Système intelligent de détection de somnolence au volant</h1>
+    <p class="sous-titre">Plan d'architecture complet : pipeline, étapes, arborescence, classes, méthodes,
+      choix justifiés. Document de référence pour la Phase 2 (codage). Aucune ligne de code du projet
+      n'est écrite avant validation de ce plan.</p>
+    <div class="chips">
+      <span class="chip">Réf. architecture : <b>rapport_projet_detection_somnolence.docx</b></span>
+      <span class="chip">Interface : <b>style clinique sombre</b></span>
+      <span class="chip">Hors ligne : <b>100 % local</b></span>
+      <span class="chip">Python : <b>3.10+</b></span>
+      <span class="chip">Cible : <b>&ge; 15 FPS</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+<nav class="sommaire">
+  <div class="titre">Sommaire</div>
+  <ol>
+    <li><a href="#s1">Vue d'ensemble du système</a></li>
+    <li><a href="#s2">Modélisation des étapes de réalisation</a></li>
+    <li><a href="#s3">Arborescence des fichiers</a></li>
+    <li><a href="#s4">Chiffres clés</a></li>
+    <li><a href="#s5">Dictionnaire des classes</a></li>
+    <li><a href="#s6">Dictionnaire des méthodes</a></li>
+    <li><a href="#s7">Modèles, bibliothèques et mots-clés</a></li>
+    <li><a href="#s8">Ordre de codage et critères de validation</a></li>
+    <li><a href="#s9">Choix de conception justifiés et écarts</a></li>
+  </ol>
+</nav>
+
+<!-- ==================== 1. VUE D'ENSEMBLE ==================== -->
+<section id="s1">
+  <h2><span class="num">1.</span>Vue d'ensemble du système</h2>
+  <p class="intro-section">Objectif, schéma du pipeline et principe de fonctionnement général.</p>
+
+  <h3>1.1 Objectif</h3>
+  <p>Concevoir un prototype pédagogique de <b>détection de somnolence au volant</b>, temps réel et
+  <b>100 % hors ligne</b> : une caméra filme le visage du conducteur, MediaPipe Face Landmarker
+  (API Tasks, modèle <code>face_landmarker.task</code>) détecte le visage (BlazeFace) et prédit
+  <b>478 points de repère 3D</b>, des calculs géométriques en tirent l'EAR (yeux), la MAR (bouche)
+  et la pose de la tête, une calibration de 5 s fixe les seuils <b>personnels</b>, une analyse
+  temporelle en tire des indicateurs (lissage EMA, durée de fermeture, PERCLOS, fermetures longues,
+  bâillements), une machine à états classe l'état du conducteur et une alerte enchaîne
+  <b>sonnerie &rarr; pause de 1 s &rarr; message vocal</b>.</p>
+  <p>Le professeur évalue la <span class="surligne">compréhension de tout ce qui se passe à l'intérieur
+  du système</span>. Chaque bloc du code doit pouvoir se décrire à l'oral en
+  « <b>entrée &rarr; traitement &rarr; sortie</b> ». C'est ce principe qui guide l'architecture : une classe
+  = une responsabilité, des dataclasses pour les données qui circulent, des docstrings en français,
+  et des commentaires <code>APPORT :</code> là où un modèle, une bibliothèque ou un mot-clé important
+  est utilisé.</p>
+
+  <h3>1.2 Les cinq grandes phases</h3>
+  <div class="pipeline">
+    <div class="source">ENTRÉE<br><span class="petit" style="color:#8fd8cc">Caméra</span></div>
+    <div class="fleche">&#9654;</div>
+    <div class="etape-pipe">
+      <div class="n">Conversion</div>
+      <div class="t">BGR &rarr; RGB</div>
+      <div class="d">Permutation de canaux + emballage <code>mp.Image</code></div>
+    </div>
+    <div class="fleche">&#9654;</div>
+    <div class="etape-pipe">
+      <div class="n">Transformation</div>
+      <div class="t">Points &rarr; Mesures</div>
+      <div class="d">478 points &rarr; EAR, MAR, angles de la tête (solvePnP)</div>
+    </div>
+    <div class="fleche">&#9654;</div>
+    <div class="etape-pipe">
+      <div class="n">Prédiction</div>
+      <div class="t">État du conducteur</div>
+      <div class="d">Calibration + analyse temporelle + machine à états</div>
+    </div>
+    <div class="fleche">&#9654;</div>
+    <div class="source">ACTION<br><span class="petit" style="color:#8fd8cc">Son + voix</span></div>
+  </div>
+
+  <h3>1.3 Pipeline détaillé (9 blocs du rapport)</h3>
+  <div class="pipeline">
+    <div class="source">CAMÉRA<br><span class="petit" style="color:#8fd8cc">image BGR</span></div>
+    <div class="fleche">&#9660;</div>
+    <div class="etape-pipe">
+      <div class="n">Bloc 1</div><div class="t">Acquisition</div>
+      <div class="d"><code>cv2.VideoCapture</code> &rarr; image (480, 640, 3) uint8</div>
+    </div>
+    <div class="fleche">&#9660;</div>
+    <div class="etape-pipe">
+      <div class="n">Bloc 2</div><div class="t">Prétraitement</div>
+      <div class="d"><code>cvtColor</code> BGR&rarr;RGB (ensuite interne à MediaPipe)</div>
+    </div>
+    <div class="fleche">&#9660;</div>
+    <div class="etape-pipe">
+      <div class="n">Bloc 3</div><div class="t">Détection</div>
+      <div class="d">BlazeFace + FaceLandmark &rarr; 478 points (x, y, z)</div>
+    </div>
+    <div class="fleche">&#9660;</div>
+    <div class="etape-pipe">
+      <div class="n">Bloc 4</div><div class="t">Masque</div>
+      <div class="d">Maillage + éléments colorés superposés</div>
+    </div>
+    <div class="fleche">&#9660;</div>
+    <div class="etape-pipe">
+      <div class="n">Bloc 5</div><div class="t">Mesures</div>
+      <div class="d">EAR, MAR, tangage / lacet / roulis</div>
+    </div>
+    <div class="fleche">&#9660;</div>
+    <div class="etape-pipe">
+      <div class="n">Bloc 6</div><div class="t">Calibration</div>
+      <div class="d">Seuil = 0,70 &times; m&eacute;diane(EAR) ; pitch&sub0;</div>
+    </div>
+    <div class="fleche">&#9660;</div>
+    <div class="etape-pipe">
+      <div class="n">Bloc 7</div><div class="t">Analyse</div>
+      <div class="d">EMA, dur&eacute;e, PERCLOS, longues, b&acirc;illements</div>
+    </div>
+    <div class="fleche">&#9660;</div>
+    <div class="etape-pipe">
+      <div class="n">Bloc 8</div><div class="t">Décision</div>
+      <div class="d">ÉVEILLÉ / SOMNOLENT / ENDORMI / VISAGE PERDU</div>
+    </div>
+    <div class="fleche">&#9660;</div>
+    <div class="etape-pipe">
+      <div class="n">Bloc 9</div><div class="t">Alerte</div>
+      <div class="d">Sonnerie &rarr; 1 s &rarr; message vocal (thread)</div>
+    </div>
+    <div class="fleche">&#9660;</div>
+    <div class="source">HAUT-PARLEUR</div>
+  </div>
+
+  <h3>1.4 Formes et types des données à chaque étape</h3>
+  <p class="petit">Suivre le trajet de la donnée = suivre l'évolution de sa <i>forme</i> et de son <i>type</i>.
+  Ce tableau sera repris à l'oral pour prouver qu'on sait ce qui circule entre les blocs.</p>
+  <table>
+    <tr><th>Étape</th><th>Objet</th><th>Forme</th><th>Type et plage</th></tr>
+    <tr><td>Acquisition</td><td>Image caméra</td><td class="mono">(480, 640, 3)</td><td>uint8, 0&rarr;255, ordre <b>B-G-R</b></td></tr>
+    <tr><td>Conversion</td><td>Image RGB emballée</td><td class="mono">(480, 640, 3)</td><td>uint8, ordre R-G-B, conteneur <code>mp.Image</code></td></tr>
+    <tr><td>Entrée BlazeFace</td><td>Tenseur (interne)</td><td class="mono">(1, 192, 192, 3)</td><td>float32 — bundle actuel : détection 192&sup2;</td></tr>
+    <tr><td>Entrée FaceMesh-V2</td><td>Visage recadré (interne)</td><td class="mono">(1, 256, 256, 3)</td><td>float32 — bundle actuel : maillage 256&sup2;</td></tr>
+    <tr><td>Sortie Face Landmarker</td><td>Points 3D normalisés</td><td class="mono">478 &times; (x, y, z)</td><td>float32, x et y dans [0, 1]</td></tr>
+    <tr><td>Points exploités</td><td>Tableau pixels</td><td class="mono">478 &times; (x_px, y_px)</td><td>float64 = (x_norm &times; W, y_norm &times; H)</td></tr>
+    <tr><td>Mesures</td><td>Dataclass <code>Mesures</code></td><td class="mono">5 scalaires</td><td>float : EAR, MAR, tangage, lacet, roulis</td></tr>
+    <tr><td>Indicateurs</td><td>Dataclass <code>Indicateurs</code></td><td class="mono">5 valeurs</td><td>bool + float + int : ferme, duree, perclos, longues, baillements</td></tr>
+    <tr><td>État</td><td>Enum <code>Etat</code></td><td class="mono">1</td><td>CALIBRATION, EVEILLE, SOMNOLENT, ENDORMI, VISAGE_PERDU</td></tr>
+    <tr><td>Contexte UI</td><td>Dataclass <code>ContexteAffichage</code></td><td class="mono">9 champs</td><td>assemblage de tout ce que le tableau de bord doit dessiner</td></tr>
+    <tr><td>Affichage</td><td>Tableau BGR</td><td class="mono">(720, 1280, 3)</td><td>uint8 — canvas du tableau de bord</td></tr>
+  </table>
+
+  <h3>1.5 Principe de fonctionnement de la boucle</h3>
+  <pre class="arbo">démarrer l'application
+  ├─ charger la configuration et <b>valider</b> les fichiers (modèle, sons)   <span class="c-com"># erreurs claires en français</span>
+  ├─ initialiser : FaceLandmarker (une seule fois), pygame.mixer, tableau de bord
+  └─ attendre le clic sur <b>DÉMARRER</b>
+       ├─ ouvrir la caméra
+       ├─ <b>calibrer</b> 5 s (yeux ouverts, regard vers la route)          <span class="c-com"># bloc 6</span>
+       └─ boucle tant que la fenêtre est ouverte :
+            image    = acquisition.lire_image()                          <span class="c-com"># bloc 1</span>
+            rgb      = cvtColor(image, BGR2RGB)                          <span class="c-com"># bloc 2</span>
+            points   = detecteur.detecter(rgb, horodatage_ms)            <span class="c-com"># bloc 3</span>
+            si aucun visage depuis &gt; 3 s   → état = VISAGE_PERDU
+            sinon :
+              mesures     = calculateur.mesurer(points, W, H)            <span class="c-com"># bloc 5</span>
+              indicateurs = analyseur.mettre_a_jour(t, EAR, MAR, seuil)  <span class="c-com"># bloc 7</span>
+              état        = decideur.decider(indicateurs, Δpitch)        <span class="c-com"># bloc 8</span>
+            alerte : ENDORMI → séquence complète ; SINON → arrêt immédiat
+            SOMNOLENT → bip court, max 1/min                             <span class="c-com"># bloc 9</span>
+            canvas = tableau.dessiner(image, contexte)                   <span class="c-com"># bloc 4 + interface</span>
+            afficher(canvas) ; gérer la souris (interrupteurs, boutons)
+  └─ libérer : caméra, détecteur, mixer, fenêtres                        <span class="c-com"># toujours, même en cas d'erreur</span></pre>
+
+  <div class="note"><b>APPORT — Séparation perception / interprétation.</b>
+  L'intelligence du système est répartie : la <i>perception</i> (BlazeFace + Face Landmarker) provient
+  de CNN pré-entraînés par Google, utilisés en inférence uniquement ; l'<i>interprétation</i>
+  (ce que signifie un œil fermé pendant 1,5 s) repose sur des règles et des calculs géométriques que
+  nous maîtrisons entièrement. Cette séparation rend chaque étape explicable, mesurable et testable
+  sans caméra — objectif pédagogique central du TP.</div>
+</section>
+
+<!-- ==================== 2. MODELISATION DES ETAPES ==================== -->
+<section id="s2">
+  <h2><span class="num">2.</span>Modélisation des étapes de réalisation</h2>
+  <p class="intro-section">Chaque étape est numérotée, avec son but, son entrée, sa sortie et
+  <b>son importance</b> : ce qui se passe si elle est mal faite ou absente.</p>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 1 — Squelette du projet, configuration et gestion d'erreurs
+      <span class="badge">Fondations</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Créer l'arborescence, la dataclass
+        <code>Configuration</code> (tous les réglages) et la validation des fichiers.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Rien (valeurs par défaut) + disque
+        (présence du modèle et des sons).</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Objet <code>Configuration</code>
+        valide, ou liste de messages d'erreur clairs en français.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Sans elle, les seuils seraient
+        dispersés en « nombres magiques » : impossible de régler le système à l'oral, et une erreur de
+        chemin de modèle se transformerait en trace technique incompréhensible au lieu d'un message
+        lisible.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 2 — Acquisition vidéo <span class="badge">Bloc 1</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Ouvrir la webcam et fournir une image
+        par itération via <code>cv2.VideoCapture</code>.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Indice de caméra (0) et résolution
+        cible 640&times;480.</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Booléen de succès + image NumPy
+        BGR <code>(480, 640, 3) uint8</code>.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Si <code>read()</code> échoue
+        (caméra débranchée ou occupée) sans test, le programme tourne sur des images nulles et le
+        masque s'affiche sur du vide : le conducteur croit à un fonctionnement normal alors que rien
+        n'est analysé.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 3 — Détection du visage et des 478 points (MediaPipe API Tasks)
+      <span class="badge">Bloc 3 — cœur du système</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Charger <code>face_landmarker.task</code>
+        une seule fois, puis produire les points du visage image par image en mode
+        <code>VIDEO</code> (avec suivi).</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Image RGB emballée dans
+        <code>mp.Image</code> + horodatage en millisecondes strictement croissant.</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Liste de <code>Point3D(x, y, z)</code>
+        normalisés [0,1] pour le visage unique, ou <code>None</code>.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">C'est la seule source de
+        perception du système. Une conversion BGR&rarr;RGB oubliée ou un horodatage non croissant font
+        échouer silencieusement l'inférence ; un fichier modèle absent doit produire un message
+        d'erreur clair, pas un <code>FileNotFoundError</code> brut.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 4 — Points &rarr; pixels, EAR et MAR <span class="badge">Bloc 5a</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Convertir les coordonnées normalisées
+        en pixels, puis calculer les rapports d'ouverture des yeux (EAR) et de la bouche (MAR).</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">478 points (x, y) + dimensions
+        réelles de l'image (W, H).</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Deux flottants : EAR moyen des deux
+        yeux (~0,27 ouvert / ~0,08 fermé) et MAR (~0,06 fermé / ~0,58 bâillement).</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Sans la conversion en pixels,
+        une distance verticale et une distance horizontale ne seraient pas comparables
+        (0,1 vaut 64 px en x mais 48 px en y) : l'EAR serait faux. Ce calcul est <i>la</i> mesure
+        fondamentale du projet ; toute décision en dépend.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 5 — Pose de la tête par <code>cv2.solvePnP</code>
+      <span class="badge">Bloc 5b</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Estimer tangage, lacet et roulis du
+        visage à partir de 6 points de repère 2D/3D, puis normaliser le tangage par
+        <code>wrap180</code>.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">6 points en pixels (nez, menton, yeux,
+        bouche), modèle 3D générique et matrice intrinsèque K.</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Trois angles en degrés (tangage utilisé
+        par la décision ; lacet et roulis affichés à titre informatif).</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Une tête qui tombe vers l'avant
+        est un signe d'endormissement <i>que l'EAR seul ne voit pas</i> (paupières mi-closes). Sans PnP,
+        on perd la règle « fermeture &ge; 0,8 s avec |&Delta;pitch| &gt; 20&deg; ». Un <code>ok=False</code> de
+        solvePnP doit être géré (on garde le dernier tangage connu) sinon le programme plante.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 6 — Calibration personnalisée (5 s) <span class="badge">Bloc 6</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Mesurer l'EAR et le tangage au repos de
+        l'utilisateur, puis fixer <code>seuil_EAR = 0,70 &times; m&eacute;diane(EAR)</code> et
+        <code>pitch&sub0; = m&eacute;diane(pitch)</code>.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Séquence (EAR, pitch) pendant 5 s,
+        uniquement sur les images où un visage est vu.</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Un seuil personnel + une référence de
+        tangage, ou échec (médiane anormalement basse &rarr; on recommence).</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Un EAR de 0,22 est normal pour
+        des yeux étroits et pathologique pour d'autres morphologies. Sans calibration : fausses alertes
+        permanentes ou alertes jamais déclenchées. La <b>médiane</b> (et non la moyenne) est utilisée
+        car les clignements pendant les 5 s tirent une moyenne vers le bas.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 7 — Analyse temporelle
+      <span class="badge">Bloc 7 — transforme mesures en signification</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Transformer la suite de mesures en
+        indicateurs : lissage EMA (&alpha; = 0,4), durée de fermeture continue, PERCLOS sur 60 s,
+        fermetures longues (0,5–1,5 s), bâillements sur 300 s. Tout en <b>secondes</b>.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">(t en s, EAR brut, MAR brut, seuil) à
+        chaque image.</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Dataclass <code>Indicateurs</code> :
+        ferme, duree, perclos, longues, baillements.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Une seule image ne permet pas
+        de conclure : un œil fermé sur une image est presque toujours un clignement normal (0,1–0,4 s).
+        Sans cette étape, chaque clignement déclencherait une alerte intolérable. Travailler en
+        secondes (et non en nombre d'images) est indispensable : « 40 images » vaut 1,3 s à 30 FPS mais
+        2,7 s à 15 FPS.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 8 — Décision : machine à états <span class="badge">Bloc 8</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Classer l'état selon des règles ordonnées
+        par gravité (ENDORMI &gt; SOMNOLENT &gt; ÉVEILLÉ), avec VISAGE PERDU après 3 s sans visage.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Indicateurs + écart de tangage
+        &Delta;pitch = wrap180(pitch &minus; pitch&sub0;).</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Une valeur de l'enum <code>Etat</code>.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">C'est le cerveau de décision.
+        Des règles écrites en dur sont ici un <i>choix pédagogique</i> : transparence totale, aucune
+        donnée d'entraînement. Une règle plus grave doit l'emporter strictement, sinon un ENDORMI
+        pourrait être « compensé » par des indicateurs faibles.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape critique">
+    <div class="titre-bloc">Étape 9 — Alerte sonore et message vocal <span class="badge">Bloc 9 — critique</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">En état ENDORMI : jouer la sonnerie,
+        attendre <b>exactement 1 s</b>, enchaîner le message vocal ; s'arrêter <b>immédiatement</b>
+        dès que les yeux se rouvrent. Bip court en SOMNOLENT, au plus 1&times;/minute.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Changement d'état (ENDORMI ou retour à
+        autre chose) + fichiers <code>sonnerie.wav</code> et <code>message.wav</code>.</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Sons joués dans un thread séparé,
+        plus une phase courante (SONNERIE / PAUSE / VOIX / INACTIF) pour l'affichage.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Si la lecture du son bloquait
+        la boucle vidéo, l'image se figerait <i>pendant</i> l'alerte — exactement au moment où le
+        suivi doit être le plus fiable. Le thread + <code>threading.Event</code> rendent la pause de
+        1 s interruptible. Le délai minimal de 10 s entre alertes évite la répétition en boucle
+        insoutenable.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 10 — Génération des fichiers sonores
+      <span class="badge">Pré-requis exécution</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Synthétiser <code>sonnerie.wav</code>
+        (sinusoïde amortie 880 Hz, 1,2 s) avec NumPy + <code>wave</code>, et
+        <code>message.wav</code> avec pyttsx3 (voix française), <b>une seule fois</b>.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Paramètres de synthèse + texte du
+        message de sécurité.</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Deux fichiers WAV mono 16 bits
+        44 100 Hz dans <code>assets/</code>.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Générer le vocal à chaque
+        alerte dépendrait de la voix du système et figerait l'application. Générer un fichier unique
+        à l'installation garantit un déclenchement instantané et reproductible. Si la voix française
+        est indisponible, il faut un repli explicite (sonnerie seule) plutôt qu'un crash.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 11 — Masque de visage clinique
+      <span class="badge">Bloc 4 + interface</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Superposer le maillage translucide
+        (fusion alpha), les contours d'éléments colorés, les repères d'angle du visage, les guides en
+        croix, le badge « VISAGE VERROUILLÉ », et colorer les yeux selon l'état.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Points en pixels + couleur de l'état +
+        interrupteurs (maillage, guides).</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Image vidéo annotée.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Le masque est la <i>preuve
+        visible</i> que le modèle suit bien chaque élément : c'est l'outil de démonstration et de
+        débogage numéro un à l'oral. Sans lui, on ne peut pas montrer « ce que voit le réseau ». Il
+        ne sert pas à de l'analyse du nombre d'or — uniquement au suivi et à la démonstration.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 12 — Tableau de bord : cartes de données et courbe EAR
+      <span class="badge">Interface</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Dessiner les cartes ÉTAT, MESURES
+        (EAR + seuil, MAR, PERCLOS, durée, tangage), ANALYSE TEMPORELLE (courbe EAR sur 10 s avec ligne
+        de seuil), ALERTE (phase de la séquence) et FPS.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Dataclass <code>ContexteAffichage</code>
+        (tout ce qu'il faut afficher, déjà calculé).</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Canvas 1280&times;720 BGR prêt à afficher.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Rendre les mesures lisibles
+        transforme une démo en <i>démonstration scientifique</i> : le professeur voit le PERCLOS monter
+        avant l'alerte. La courbe avec la ligne de seuil rend visible l'hystérésis et le lissage EMA.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 13 — Barre de contrôles interactive (souris)
+      <span class="badge">Interface</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Interrupteurs MAILLAGE / GUIDES / VALEURS,
+        boutons DÉMARRER / ARRÊTER, mention « Vidéo traitée localement, jamais enregistrée », gérés par
+        <code>cv2.setMouseCallback</code>.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">Coordonnées (x, y) du clic + état
+        courant de la caméra.</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Action demandée
+        (« demarrer » / « arreter ») remontée à l'application, ou simple bascule d'affichage.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">Sans contrôles, le système
+        démarrerait toujours avec la caméra : impossible de montrer proprement le « avant / après »
+        démarrage, et aucun moyen de désactiver le maillage si la cadence chute sur un portable
+        lent.</div></div>
+    </div>
+  </div>
+
+  <div class="bloc-etape">
+    <div class="titre-bloc">Étape 14 — Boucle d'application, cinématique d'état et nettoyage
+      <span class="badge">Intégration</span></div>
+    <div class="grille-es">
+      <div class="mini"><div class="l">But</div><div class="c">Câbler tous les modules dans une boucle
+        unique : lecture, détection, mesure, calibration ou analyse, décision, alertes, dessin,
+        affichage, touches/souris — puis libérer proprement toutes les ressources.</div></div>
+      <div class="mini"><div class="l">Entrée</div><div class="c">L'objet <code>Configuration</code>.</div></div>
+      <div class="mini"><div class="l">Sortie</div><div class="c">Application fonctionnelle, arrêt propre
+        par la touche Q, la croix de la fenêtre ou le bouton ARRÊTER.</div></div>
+      <div class="mini imp"><div class="l">Importance</div><div class="c">C'est le seul fichier qui
+        « sait tout » : il doit rester court et lisible. Un oubli de <code>release()</code> laisse la
+        caméra verrouillée pour la session suivante ; un oubli de <code>close()</code> du détecteur
+        consomme inutilement la mémoire. La fermeture par la croix de fenêtre doit être détectée
+        explicitement (OpenCV ne lève pas d'exception).</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. ARBORESCENCE ==================== -->
+<section id="s3">
+  <h2><span class="num">3.</span>Arborescence complète des fichiers</h2>
+  <p class="intro-section">Découpage par responsabilité. Cible : 100–150 lignes par fichier,
+  maximum absolu 500 lignes. <code>main.py</code> reste très court : il construit l'application et
+  la lance.</p>
+
+  <div class="note"><b>Nettoyage préalable.</b> Le dossier vide <code>FaceDetection/FaceDetection/</code>
+  (créé hier, contenant seulement un <code>main.py</code> de 0 octet) sera supprimé en Phase 2 : le code
+  vit directement à la racine du projet, ce qui évite un chemin redondant
+  <code>FaceDetection/FaceDetection/main.py</code> et facilite les imports.</div>
+
+  <pre class="arbo"><span class="c-dir">FaceDetection/</span>                               <span class="c-com"># racine du projet (C:\Users\halder\Desktop\FaceDetection)</span>
+│
+├── <span class="c-f">main.py</span>                                  <span class="c-com"># ~20 l.  — point d'entrée : Configuration + Application.demarrer()</span>
+├── <span class="c-f">configuration.py</span>                         <span class="c-com"># ~135 l. — dataclass Configuration : TOUS les réglages + validation</span>
+├── <span class="c-f">acquisition.py</span>                           <span class="c-com"># ~75 l.  — class AcquisitionVideo : ouverture, lecture, fermeture</span>
+├── <span class="c-f">detection.py</span>                             <span class="c-com"># ~85 l.  — NamedTuple Point3D + class DetecteurVisage (API Tasks)</span>
+├── <span class="c-f">mesures.py</span>                               <span class="c-com"># ~140 l. — dataclass Mesures + class CalculateurMesures (EAR/MAR/PnP)</span>
+├── <span class="c-f">calibration.py</span>                           <span class="c-com"># ~95 l.  — class Calibrateur : médiane, seuil personnel, pitch&sub0;</span>
+├── <span class="c-f">analyseur_temporel.py</span>                   <span class="c-com"># ~150 l. — dataclass Indicateurs + class AnalyseurTemporel</span>
+├── <span class="c-f">decision.py</span>                              <span class="c-com"># ~85 l.  — enum Etat + class DecideurEtat (règles ordonnées)</span>
+├── <span class="c-f">alerte.py</span>                                <span class="c-com"># ~130 l. — class GestionnaireAlerte : thread, Event, son → 1 s → voix</span>
+├── <span class="c-f">application.py</span>                           <span class="c-com"># ~195 l. — class Application : câblage + boucle + nettoyage</span>
+├── <span class="c-f">generer_sons.py</span>                          <span class="c-com"># ~90 l.  — class GenerateurSons : synthèse sonnerie.wav + message.wav</span>
+│
+├── <span class="c-dir">interface/</span>                               <span class="c-com"># package : rendu clinique dessiné avec OpenCV (aucune GUI externe)</span>
+│   ├── <span class="c-f">__init__.py</span>                         <span class="c-com"># ~8 l.   — exports publics du package</span>
+│   ├── <span class="c-f">contexte_affichage.py</span>               <span class="c-com"># ~35 l.  — dataclass ContexteAffichage : contrat d'entrée du rendu</span>
+│   ├── <span class="c-f">masque_visage.py</span>                    <span class="c-com"># ~130 l. — class MasqueVisage : maillage, éléments, guides, angles</span>
+│   ├── <span class="c-f">cartes_donnees.py</span>                   <span class="c-com"># ~195 l. — class CartesDonnees : cartes état/mesures/courbe/alerte/FPS</span>
+│   ├── <span class="c-f">barre_controles.py</span>                  <span class="c-com"># ~115 l. — class BarreControles : interrupteurs, boutons, clic</span>
+│   └── <span class="c-f">tableau_de_bord.py</span>                  <span class="c-com"># ~135 l. — class TableauDeBord : compose vidéo + cartes + barre</span>
+│
+├── <span class="c-dir">tests/</span>                                   <span class="c-com"># tests unitaires sans caméra ni modèle (pytest)</span>
+│   ├── <span class="c-f">__init__.py</span>                         <span class="c-com"># ~2 l.</span>
+│   ├── <span class="c-f">test_mesures.py</span>                    <span class="c-com"># ~75 l.  — 5 tests : EAR ouvert/fermé, MAR, wrap180, distance</span>
+│   ├── <span class="c-f">test_analyseur_temporel.py</span>         <span class="c-com"># ~85 l.  — 5 tests : EMA, durée, PERCLOS, longue, bâillement</span>
+│   ├── <span class="c-f">test_calibration.py</span>                <span class="c-com"># ~65 l.  — 2 tests : seuil par médiane, calibration refusée</span>
+│   └── <span class="c-f">test_decision.py</span>                   <span class="c-com"># ~75 l.  — 5 tests : ENDORMI, SOMNOLENT, ÉVEILLÉ, priorité</span>
+│
+├── <span class="c-dir">assets/</span>                                 <span class="c-com"># généré par generer_sons.py (binaire, non versionné)</span>
+│   ├── <span class="c-gen">sonnerie.wav</span>                       <span class="c-com"># cloche synthétisée 880 Hz, 1,2 s</span>
+│   └── <span class="c-gen">message.wav</span>                        <span class="c-com"># message vocal français (pyttsx3, généré une fois)</span>
+│
+├── <span class="c-dir">modeles/</span>                                <span class="c-com"># téléchargé une fois (~3 Mo, non versionné)</span>
+│   └── <span class="c-gen">face_landmarker.task</span>               <span class="c-com"># bundle Google : BlazeFace 192&sup2; + FaceMesh-V2 256&sup2;, 478 pts</span>
+│
+├── <span class="c-f">requirements.txt</span>                        <span class="c-com"># ~8 l.   — dépendances pinnées</span>
+├── <span class="c-f">README.md</span>                               <span class="c-com"># ~130 l. — installation, modèle, lancement, dépannage, guide oral</span>
+└── <span class="c-dir">docs/</span>
+    └── <span class="c-f">plan_conception.html</span>               <span class="c-com"># ce document (Phase 1)</span></pre>
+
+  <h4>Justification du découpage</h4>
+  <ul>
+    <li><b>Racine plate pour la logique métier</b> (11 fichiers) : chaque bloc du rapport correspond à
+    un fichier, ce qui rend l'explication orale directe (« le bloc 7, c'est
+    <code>analyseur_temporel.py</code> »).</li>
+    <li><b>Package <code>interface/</code></b> : le rendu est la partie la plus volumineuse
+    (~610 lignes). Le séparer en 5 fichiers responsables (contexte de données, masque, cartes,
+    contrôles, composition) garde chaque fichier sous 200 lignes et permet de désactiver un
+    sous-ensemble visuellement sans toucher à la logique.</li>
+    <li><b><code>contexte_affichage.py</code> isolé</b> : il sert de <i>contrat</i> entre la logique
+    métier et le rendu. Sans lui, <code>TableauDeBord</code> et <code>CartesDonnees</code>
+    s'importeraient mutuellement (import circulaire) ou la méthode <code>dessiner()</code> recevrait
+    10 paramètres.</li>
+    <li><b>Aucun « masque_1.py / main2.py »</b> : le découpage par responsabilité suffit à rester sous
+    la limite de 500 lignes ; la numérotation de secours n'est pas nécessaire.</li>
+    <li><b>Assets et modèle hors du code</b> : fichiers binaires générés/téléchargés, donc absents du
+    contrôle de version et remplaçables sans toucher au source.</li>
+  </ul>
+</section>
+
+<!-- ==================== 4. CHIFFRES CLES ==================== -->
+<section id="s4">
+  <h2><span class="num">4.</span>Chiffres clés</h2>
+  <p class="intro-section">Annoncés clairement ici ; ils seront <b>vérifiés par script</b> en fin de
+  Phase 2 (le code doit correspondre exactement à ce plan).</p>
+
+  <div class="grille">
+    <div class="carte"><div class="h">Fichiers créés (total)</div><div class="v">25</div>
+      <div class="s">dont 22 fichiers Python, 1 HTML, 1 Markdown, 1 requirements</div></div>
+    <div class="carte"><div class="h">Classes</div><div class="v">19</div>
+      <div class="s">dont 4 structures de données (dataclass / NamedTuple), 1 enum, 14 classes de comportement</div></div>
+    <div class="carte"><div class="h">Méthodes (total)</div><div class="v">69</div>
+      <div class="s">dont 13 privées, 1 propriété, 2 <code>@staticmethod</code>, 1 <code>__init__</code></div></div>
+    <div class="carte"><div class="h">Fonctions de test</div><div class="v">17</div>
+      <div class="s">pytest, sans caméra ni modèle : tests purs sur la logique</div></div>
+    <div class="carte"><div class="h">Lignes de code applicatif</div><div class="v">&asymp; 1 820</div>
+      <div class="s">hors tests et hors plan HTML ; le plus gros fichier &asymp; 195 lignes</div></div>
+    <div class="carte"><div class="h">Lignes de tests</div><div class="v">&asymp; 300</div>
+      <div class="s">5 modules de tests, couvrant EAR, MAR, EMA, calibration, décision</div></div>
+    <div class="carte"><div class="h">Fichiers binaires</div><div class="v">3</div>
+      <div class="s">1 modèle (<code>face_landmarker.task</code>) + 2 WAV générés localement</div></div>
+    <div class="carte"><div class="h">Dépendances Python</div><div class="v">5 + 1</div>
+      <div class="s">mediapipe, opencv-python, numpy, pygame, pyttsx3 (+ pytest en dev)</div></div>
+    <div class="carte"><div class="h">Fichiers &gt; 500 lignes</div><div class="v">0</div>
+      <div class="s">cible 100–150 l., maximum observé prévu &asymp; 195 l.</div></div>
+    <div class="carte etat"><div class="h">Performance cible</div><div class="v">&ge; 15 FPS</div>
+      <div class="s">portable sans GPU ; alerte attendue en 1,5–2 s après début de fermeture</div></div>
+  </div>
+
+  <h4>Répartition des 69 méthodes par classe</h4>
+  <table>
+    <tr><th>Classe</th><th class="center">Méth.</th><th>Classe</th><th class="center">Méth.</th></tr>
+    <tr><td><code>Configuration</code></td><td class="center">2</td><td><code>GestionnaireAlerte</code></td><td class="center">6</td></tr>
+    <tr><td><code>AcquisitionVideo</code></td><td class="center">4</td><td><code>MasqueVisage</code></td><td class="center">5</td></tr>
+    <tr><td><code>DetecteurVisage</code></td><td class="center">3</td><td><code>CartesDonnees</code></td><td class="center">8</td></tr>
+    <tr><td><code>CalculateurMesures</code></td><td class="center">6</td><td><code>BarreControles</code></td><td class="center">4</td></tr>
+    <tr><td><code>Calibrateur</code></td><td class="center">6</td><td><code>TableauDeBord</code></td><td class="center">5</td></tr>
+    <tr><td><code>AnalyseurTemporel</code></td><td class="center">6</td><td><code>Application</code></td><td class="center">7</td></tr>
+    <tr><td><code>Etat</code> (propriété)</td><td class="center">1</td><td><code>GenerateurSons</code></td><td class="center">3</td></tr>
+    <tr><td><code>DecideurEtat</code></td><td class="center">3</td><td><b>Total</b></td><td class="center"><b>69</b></td></tr>
+    <tr><td colspan="4" class="petit">Structures de données sans méthode (0) :
+      <code>Point3D</code>, <code>Mesures</code>, <code>Indicateurs</code>, <code>ContexteAffichage</code>.
+      Convention de décompte : toutes les méthodes définies dans la classe, y compris <code>__init__</code>,
+      les privées et les propriétés — décompte vérifiable par <code>grep -c "def "</code>.</td></tr>
+  </table>
+</section>
+
+<!-- ==================== 5. DICTIONNAIRE DES CLASSES ==================== -->
+<section id="s5">
+  <h2><span class="num">5.</span>Dictionnaire des classes</h2>
+  <p class="intro-section">Pour chaque classe : nom, fichier, rôle, <b>pourquoi elle existe</b>,
+  attributs principaux et nombre de méthodes.</p>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">Configuration</span>
+      <span class="meta">configuration.py · dataclass · <b>2</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Contenir <b>tous</b> les valeurs
+        réglables du système : chemins, paramètres de détection, seuils, durées, couleurs, dimensions
+        de l'interface. Fournir une validation des fichiers en début de session.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Exigence « aucun nombre magique
+        dispersé ». Centraliser permet de régler le système en un seul endroit, d'expliquer tous les
+        seuils en 30 s à l'oral, et de simuler des réglages dans les tests sans toucher au reste du
+        code.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>chemin_modele</span><span>chemin_sonnerie</span><span>chemin_message</span>
+        <span>index_camera</span><span>largeur_camera</span><span>hauteur_camera</span>
+        <span>confiance_detection</span><span>confiance_presence</span><span>confiance_suivi</span>
+        <span>nombre_visages</span><span>duree_calibration</span><span>ratio_seuil_ear</span>
+        <span>seuil_mar</span><span>t_endormi</span><span>t_fermeture_longue</span>
+        <span>t_min_fermeture_tete</span><span>seuil_ecart_tangage</span><span>fenetre_perclos</span>
+        <span>seuil_perclos</span><span>t_baillement</span><span>fenetre_baillements</span>
+        <span>t_visage_perdu</span><span>alpha_ema</span><span>pause_apres_sonnerie</span>
+        <span>delai_entre_alertes</span><span>delai_entre_bips</span><span>volume_sonnerie</span>
+        <span>seuil_ear_min_calibration</span><span>largeur_canvas</span><span>hauteur_canvas</span>
+        <span>hauteur_barre</span><span>marge</span><span>couleurs</span>
+        <span>indices_oeil_droit</span><span>indices_oeil_gauche</span><span>indices_mar</span>
+        <span>indices_pose</span><span>modele_3d_pose</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">AcquisitionVideo</span>
+      <span class="meta">acquisition.py · class · <b>4</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Piloter la webcam via
+        <code>cv2.VideoCapture</code> : ouverture, lecture image par image, libération. Traduire les
+        échecs matériels en messages clairs.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Isoler le matériel. La boucle
+        principale ne doit manipuler ni indices de caméra ni vérifications d'ouverture : elle appelle
+        <code>lire_image()</code> et reçoit un couple (succès, image). Si la caméra est introuvable,
+        le message vient d'ici, en français.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>capture</span><span>ouvert</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">Point3D</span>
+      <span class="meta">detection.py · NamedTuple · <b>0</b> méthode</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Représenter un point de repère :
+        <code>x</code>, <code>y</code> (normalisés 0&rarr;1) et <code>z</code> (profondeur).</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Remplacer les objets opaques de
+        MediaPipe par un type compréhensible, immuable et léger. À l'oral : « un point, c'est trois
+        flottants ». Le NamedTuple se convertit facilement en tuple pour NumPy.</div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">DetecteurVisage</span>
+      <span class="meta">detection.py · class · <b>3</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Charger une fois
+        <code>face_landmarker.task</code> via l'API Tasks MediaPipe (mode <code>VIDEO</code>,
+        <code>num_faces=1</code>) et produire les 478 points du visage à chaque image.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Encapsuler le seul composant
+        « boîte noire » du système. Tout le reste du code travaille sur des <code>Point3D</code>,
+        jamais sur l'API MediaPipe : si la version change, une seule méthode est à adapter.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>detecteur</span><span>initialise</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">Mesures</span>
+      <span class="meta">mesures.py · dataclass · <b>0</b> méthode</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Transporter les cinq mesures
+        géométriques d'une image : <code>ear</code>, <code>mar</code>, <code>tangage</code>,
+        <code>lacet</code>, <code>roulis</code> (degrés).</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Contrat « sortie du bloc 5 &rarr;
+        entrée des blocs 6 et 7 ». Une dataclass nommée évite les tuples positionnels incompréhensibles
+        et se documente en une ligne.</div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">CalculateurMesures</span>
+      <span class="meta">mesures.py · class · <b>6</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Convertir les points normalisés en
+        pixels puis calculer EAR (6 points &times; 2 yeux), MAR (3 hauteurs / largeur) et la pose de la tête
+        par <code>cv2.solvePnP</code> + <code>cv2.Rodrigues</code>.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Toute la géométrie du projet
+        au même endroit : formules vérifiables, testables sans caméra (les tests injectent des points
+        connus et comparent avec les valeurs du rapport). Chaque méthode correspond à une formule du
+        rapport, ce qui rend l'explication orale linéaire.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">Calibrateur</span>
+      <span class="meta">calibration.py · class · <b>6</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Collecter les (EAR, pitch) pendant
+        5 s, puis produire <code>seuil_ear = 0,70 &times; m&eacute;diane</code> et
+        <code>pitch&sub0; = m&eacute;diane</code>, avec contrôle de validité (médiane &ge; plancher).</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Un seuil universel ne peut pas
+        fonctionner (morphologies très différentes). La classe rend l'étape <i>explicite</i> : on peut
+        montrer à l'oral qu'elle rejette une calibration faussée (yeux mi-clos, lunettes qui
+        réfléchissent) au lieu de produire des alertes absurdes.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>historique_ear</span><span>historique_pitch</span>
+        <span>t_debut</span><span>t_derniere</span><span>seuil_ear</span><span>pitch_reference</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">Indicateurs</span>
+      <span class="meta">analyseur_temporel.py · dataclass · <b>0</b> méthode</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Transporter les cinq indicateurs
+        temporels : <code>ferme</code> (bool), <code>duree</code> (s), <code>perclos</code> (0&rarr;1),
+        <code>longues</code> (compteur), <code>baillements</code> (compteur).</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">C'est la <i>sortie du bloc 7</i>
+        et l'<i>entrée du bloc 8</i>. Séparer « ce qui est mesuré » de « ce qui est décidé » est le
+        cœur de l'explication orale : la décision ne recalcule jamais rien.</div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">AnalyseurTemporel</span>
+      <span class="meta">analyseur_temporel.py · class · <b>6</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Transformer la suite de mesures en
+        indicateurs : lissage exponentiel (&alpha; = 0,4), fenêtre glissante PERCLOS (60 s,
+        <code>deque</code>), chronomètre de fermeture continue, compteur de fermetures longues
+        (0,5–1,5 s), compteur de bâillements (300 s).</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Une image ne dit rien : c'est
+        la <i>durée</i> et la <i>répétition</i> qui signifient la somnolence. La classe est le seul
+        endroit où le temps entre en jeu ; elle travaille exclusivement en secondes.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>ear_lisse</span><span>historique_perclos</span>
+        <span>t_debut_fermeture</span><span>historique_longues</span><span>t_debut_bouche</span>
+        <span>historique_baillements</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">Etat</span>
+      <span class="meta">decision.py · Enum · <b>1</b> propriété</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Énumérer les cinq états possibles
+        du conducteur : <code>CALIBRATION</code>, <code>EVEILLE</code>, <code>SOMNOLENT</code>,
+        <code>ENDORMI</code>, <code>VISAGE_PERDU</code>, avec une propriété <code>libelle</code>
+        (texte d'affichage accentué) et une couleur associée via la configuration.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Une seule source de vérité pour
+        les états : plus de chaînes « "ENDORMI" » écrites à la main à cinq endroits (risque de faute de
+        frappe silencieuse). L'éditeur signale toute valeur inconnue.</div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">DecideurEtat</span>
+      <span class="meta">decision.py · class · <b>3</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Appliquer les règles ordonnées par
+        gravité : ENDORMI (durée &ge; 1,5 s, ou &ge; 0,8 s avec |&Delta;pitch| &gt; 20&deg;), SOMNOLENT
+        (PERCLOS &ge; 0,15, ou &ge; 3 fermetures longues, ou &ge; 2 bâillements), sinon ÉVEILLÉ.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">La décision est le morceau que
+        le professeur questionne le plus. Une classe dédiée, sans état interne, donne une méthode
+        <code>decider()</code> pure : même entrée &rarr; même sortie, donc testable et démontrable.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">GestionnaireAlerte</span>
+      <span class="meta">alerte.py · class · <b>6</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Orchestrer pygame.mixer : charger
+        les deux WAV, déclencher la séquence <b>sonnerie &rarr; pause 1 s &rarr; message vocal</b> dans un
+        thread, la couper immédiatement, émettre le bip court SOMNOLENT (max 1/min), respecter 10 s
+        entre alertes complètes, exposer la phase courante.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">C'est la seule partie du
+        système qui tourne <i>en parallèle</i> de la boucle vidéo. Isoler la concurrence (thread,
+        <code>threading.Event</code>, drapeau anti-double-déclenchement) dans une classe évite les
+        bugs classiques : image figée, sons empilés, alerte qui continue après le réveil.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>son</span><span>voix</span><span>evenement_arret</span>
+        <span>evenement_actif</span><span>phase</span><span>dernier_declenchement</span>
+        <span>dernier_bip</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">ContexteAffichage</span>
+      <span class="meta">interface/contexte_affichage.py · dataclass · <b>0</b> méthode</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Regrouper tout ce que le tableau de
+        bord doit dessiner : état, mesures, indicateurs, seuil, FPS, phase d'alerte, verrouillage du
+        visage, message informatif, progression de calibration (0&rarr;1).</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Contrat unique entre la logique
+        et le rendu. Sans lui : import circulaire entre <code>tableau_de_bord.py</code> et
+        <code>cartes_donnees.py</code>, ou signature <code>dessiner()</code> à 9 paramètres illisible
+        à l'oral.</div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">MasqueVisage</span>
+      <span class="meta">interface/masque_visage.py · class · <b>5</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Dessiner sur la vidéo : maillage
+        translucide (fusion alpha 0,35 via <code>cv2.addWeighted</code>), contours des éléments en
+        couleurs distinctes, yeux colorés selon l'état, repères d'angle autour du visage, guides en
+        croix centrés.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Rendre <i>visible</i> ce que le
+        modèle a détecté : c'est la démonstration centrale à l'oral et l'outil de débogage n° 1 (on
+        voit immédiatement si le suivi décroche). Aucune analyse du nombre d'or — le masque est
+        uniquement un affichage de suivi.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>liaisons_maillage</span><span>liaisons_ovale</span>
+        <span>liaisons_sourcils</span><span>liaisons_yeux</span><span>liaisons_iris</span>
+        <span>liaisons_levres</span><span>liaisons_nez</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">CartesDonnees</span>
+      <span class="meta">interface/cartes_donnees.py · class · <b>8</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Dessiner les cinq cartes du panneau
+        droit : ÉTAT DU CONDUCTEUR, MESURES (barres fines + ligne de seuil), ANALYSE TEMPORELLE
+        (courbe de l'EAR sur 10 s + ligne du seuil), ALERTE (phase sonnerie / pause / voix), FPS.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Transformer les nombres en
+        instrument de mesure lisible. La courbe EAR + seuil est ce qui rend tangible, à l'oral, le
+        lissage EMA et l'hystérésis. Séparer chaque carte en méthode privée garde le fichier sous
+        200 lignes.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>historique_ear</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">BarreControles</span>
+      <span class="meta">interface/barre_controles.py · class · <b>4</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Dessiner la barre inférieure
+        (interrupteurs MAILLAGE / GUIDES / VALEURS, boutons DÉMARRER / ARRÊTER, mention
+        « Vidéo traitée localement, jamais enregistrée ») et traduire un clic en action.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">OpenCV ne fournit pas de
+        widgets : la classe implémente les interrupteurs et boutons « à la main » (dessin + rectangle
+        cliquable mémorisé). Centraliser la géométrie des zones évite les coordonnées magiques
+        dispersées.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>maillage</span><span>guides</span><span>valeurs</span>
+        <span>rectangle_demarrer</span><span>rectangle_arret</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">TableauDeBord</span>
+      <span class="meta">interface/tableau_de_bord.py · class · <b>5</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Composer le canvas 1280&times;720 :
+        fond quasi noir bleuté, vidéo à gauche (badge « VISAGE VERROUILLÉ » / « RECHERCHE… »), cartes à
+        droite, barre de contrôles en bas. Déléguer le clic à <code>BarreControles</code>.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Un seul point d'entrée pour
+        l'affichage : l'application appelle <code>dessiner(frame, contexte)</code> et reçoit une image
+        prête. Le compositionnement reste au-dessus des cartes et du masque, jamais en dessous.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>masque</span><span>cartes</span><span>controles</span>
+        <span>canvas</span><span>rectangle_video</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">Application</span>
+      <span class="meta">application.py · class · <b>7</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Construire et câbler tous les
+        modules, gérer la cinématique (attente &rarr; calibration &rarr; suivi), exécuter la boucle
+        principale, router les changements d'état vers l'alerte, et libérer toutes les ressources à la
+        fermeture.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">C'est le <i>cerveau de
+        coordination</i>, pas de calcul. Il ne contient aucune formule (EAR, PERCLOS…) ni aucun dessin :
+        uniquement l'ordre des opérations. C'est le fichier qu'on parcourt à l'oral pour raconter le
+        trajet complet de la donnée, image par image.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span><span>acquisition</span><span>detecteur</span><span>calculateur</span>
+        <span>calibrateur</span><span>analyseur</span><span>decideur</span><span>alerte</span>
+        <span>tableau</span><span>etat</span><span>t0</span><span>t_precedent</span>
+        <span>fps</span><span>dernier_visage</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">GenerateurSons</span>
+      <span class="meta">generer_sons.py · class · <b>3</b> méthodes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Synthétiser la sonnerie
+        (sinusoïde amortie 880 Hz + harmonique, 1,2 s, normalisée à 80 %) et générer le message vocal
+        français avec pyttsx3 ; ne rien régénérer si les fichiers existent déjà.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Le rapport impose une séquence
+        précise (son &rarr; 1 s &rarr; voix) jouable hors ligne. Générer les WAV à l'installation, une
+        seule fois, évite de dépendre à chaque alerte de la voix du système ou d'Internet. Script
+        séparé du programme principal : l'application ne charge que des fichiers.</div></div>
+      <div class="ligne"><div class="cle">Attributs</div><div class="val"><div class="attributs">
+        <span>configuration</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="fiche">
+    <div class="entete"><span class="nom">main.py — fonction principale()</span>
+      <span class="meta">main.py · fonction · ~20 lignes</span></div>
+    <div class="corps">
+      <div class="ligne"><div class="cle">Rôle</div><div class="val">Construire un
+        <code>Configuration</code>, en faire un <code>Application</code>, appeler
+        <code>demarrer()</code>. Rien d'autre.</div></div>
+      <div class="ligne"><div class="cle">Pourquoi</div><div class="val">Exigence : « le fichier
+        d'entrée est très court ». Toute la logique vit dans des modules nommés — le point d'entrée se
+        lit en 10 secondes.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 6. DICTIONNAIRE DES METHODES ==================== -->
+<section id="s6">
+  <h2><span class="num">6.</span>Dictionnaire des méthodes</h2>
+  <p class="intro-section">Pour chaque méthode : signature, ce qu'elle fait, entrée, sortie et
+  <b>pourquoi elle est nécessaire</b>. Signature conforme au code à venir (Phase 2).</p>
+
+  <h3>6.1 Configuration — <span class="petit">configuration.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>valider(self) -&gt; list[str]</code></td><td>self &rarr; messages</td>
+      <td>Vérifier l'existence du modèle et des deux WAV, la cohérence des durées et des fenêtres.</td>
+      <td>Exigence « gestion propre des erreurs » : signale <i>avant</i> la caméra tout fichier manquant, en français.</td></tr>
+    <tr><td><code>couleur_pour_etat(self, nom: str) -&gt; tuple[int,int,int]</code></td><td>nom &rarr; BGR</td>
+      <td>Retourner la couleur OpenCV associée à un état (vert, orange, rouge, gris, cyan).</td>
+      <td>Évite de disperser les couleurs entre le masque, les cartes et les barres ; une seule table BGR.</td></tr>
+  </table>
+
+  <h3>6.2 AcquisitionVideo — <span class="petit">acquisition.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>ouvrir(self) -&gt; bool</code></td><td>self &rarr; succès</td>
+      <td>Ouvrir <code>VideoCapture(index_camera)</code>, fixer la résolution, signaler un échec.</td>
+      <td>Point unique où le matériel peut être absent ; message clair plutôt qu'exception obscure.</td></tr>
+    <tr><td><code>lire_image(self) -&gt; tuple[bool, ndarray|None]</code></td><td>self &rarr; (succès, BGR)</td>
+      <td>Lire une image ; retourner <code>(False, None)</code> si la caméra a lâché.</td>
+      <td>La boucle principale ne teste jamais <code>cap.read()</code> elle-même : logique métier sans OpenCV.</td></tr>
+    <tr><td><code>fermer(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Appeler <code>capture.release()</code>.</td>
+      <td>Sans elle, la caméra reste verrouillée pour la prochaine exécution (bug classique sous Windows).</td></tr>
+    <tr><td><code>est_ouverte(self) -&gt; bool</code></td><td>self &rarr; booléen</td>
+      <td>Indiquer si la caméra est active (utilisé par la barre de contrôles).</td>
+      <td>Permet d'afficher DÉMARRER ou ARRÊTER selon l'état, sans exposer <code>capture</code>.</td></tr>
+  </table>
+
+  <h3>6.3 DetecteurVisage — <span class="petit">detection.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>initialiser(self) -&gt; None</code></td><td>self &rarr; rien / erreur claire</td>
+      <td>Créer <code>vision.FaceLandmarker</code> depuis les options (VIDEO, num_faces=1, confiances 0,5).</td>
+      <td>Le chargement se fait <b>une seule fois</b> avant la boucle ; un modèle absent lève un message lisible, pas un traceback.</td></tr>
+    <tr><td><code>detecter(self, image_rgb, horodatage_ms) -&gt; list[Point3D]|None</code></td>
+      <td>RGB + ms &rarr; points / None</td>
+      <td>Emballer dans <code>mp.Image</code>, appeler <code>detect_for_video</code>, convertir les 478 landmarks en <code>Point3D</code>.</td>
+      <td>Seule porte d'entrée de l'inférence. <code>None</code> (et non liste vide) rend « visage absent » explicite dans la boucle.</td></tr>
+    <tr><td><code>fermer(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Appeler <code>detecteur.close()</code>.</td>
+      <td>Libère le graphe TFLite et les délégués XNNPACK ; indispensable pour un arrêt propre.</td></tr>
+  </table>
+
+  <h3>6.4 CalculateurMesures — <span class="petit">mesures.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>@staticmethod distance_euclidienne(a, b) -&gt; float</code></td><td>2 pts px &rarr; distance</td>
+      <td>&radic;((x&suba;&minus;x<sub>b</sub>)&sup2; + (y&suba;&minus;y<sub>b</sub>)&sup2;), via <code>math.hypot</code>.</td>
+      <td>Brique de base de l'EAR et du MAR ; centralisée pour être testée et relue une seule fois.</td></tr>
+    <tr><td><code>calculer_ear(self, points_px, indices_oeil) -&gt; float</code></td><td>pts + 6 idx &rarr; EAR</td>
+      <td>EAR = (&#8214;p&sup2;&minus;p&#8310;&#8214; + &#8214;p&sup3;&minus;p&#8309;&#8214;) / (2&middot;&#8214;p&sup1;&minus;p&#8308;&#8214;) sur l'œil désigné.</td>
+      <td>Formule clé du projet. Rapport hauteur/largeur : <b>invariant à la distance caméra</b>. Ex. ouvert &asymp; 0,27, fermé &asymp; 0,08.</td></tr>
+    <tr><td><code>calculer_mar(self, points_px) -&gt; float</code></td><td>pts &rarr; MAR</td>
+      <td>MAR = (h&sup1;+h&sup2;+h&sup3;) / (3&middot;largeur) avec les lèvres internes. Ex. 0,06 fermé / 0,58 bâillement.</td>
+      <td>Détecte les bâillements que l'EAR seul ne voit pas ; même philosophie de rapport.</td></tr>
+    <tr><td><code>calculer_angles_tete(self, points_px, largeur, hauteur) -&gt; tuple|None</code></td>
+      <td>6 pts + W,H &rarr; 3 angles / None</td>
+      <td><code>cv2.solvePnP</code> (modèle 3D générique + matrice K) &rarr; <code>cv2.Rodrigues</code> &rarr; angles d'Euler.</td>
+      <td>Détecte la tête qui tombe, signe majeur d'endormissement. <code>None</code> si PnP échoue : l'appelant garde le dernier tangage.</td></tr>
+    <tr><td><code>@staticmethod wrap180(angle: float) -&gt; float</code></td><td>degrés &rarr; [&minus;180, 180[</td>
+      <td>((a + 180) mod 360) &minus; 180.</td>
+      <td>Le tangage PnP saute entre ~0&deg; et ~&plusmn;180&deg; selon la convention du modèle ; sans cela, &Delta;pitch serait absurde.</td></tr>
+    <tr><td><code>mesurer(self, points_norm, largeur, hauteur) -&gt; Mesures</code></td>
+      <td>478 pts + W,H &rarr; dataclass</td>
+      <td>Convertit en pixels, moyenne des deux EAR, MAR, trois angles.</td>
+      <td>Façade unique appelée par la boucle : « une image &rarr; une dataclass Mesures ». Évite de réassembler 5 valeurs à chaque appel.</td></tr>
+  </table>
+
+  <h3>6.5 Calibrateur — <span class="petit">calibration.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>demarrer(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Vider les historiques, réinitialiser seuil et pitch de référence.</td>
+      <td>Permet de <b>recommencer</b> une calibration ratée sans relancer le programme.</td></tr>
+    <tr><td><code>ajouter_mesure(self, ear, pitch, t) -&gt; None</code></td><td>3 flottants &rarr; rien</td>
+      <td>Enregistrer une mesure (uniquement si un visage est vu).</td>
+      <td>Les images sans visage ne doivent pas entrer dans la médiane : elles faussent le seuil vers le bas.</td></tr>
+    <tr><td><code>est_prete(self, t_maintenant) -&gt; bool</code></td><td>temps &rarr; booléen</td>
+      <td>Vrai quand <code>t &minus; t_debut &ge; duree_calibration</code> <b>et</b> échantillons suffisants.</td>
+      <td>Sépare « on collecte » de « on calcule » ; empêche une calibration sur 3 images ratées.</td></tr>
+    <tr><td><code>finaliser(self) -&gt; bool</code></td><td>self &rarr; validité</td>
+      <td>Médiane des EAR &rarr; seuil = 0,70 &times; m&eacute;diane ; m&eacute;diane des pitchs &rarr; pitch&sub0;. Refuse si m&eacute;diane &lt; plancher.</td>
+      <td>La m&eacute;diane ignore les clignements (la moyenne serait tirée vers le bas). Le refus détecte les yeux mi-clos ou lunettes réfléchissantes.</td></tr>
+    <tr><td><code>obtenir_seuil_ear(self) -&gt; float|None</code></td><td>self &rarr; seuil / None</td>
+      <td>Accesseur : <code>None</code> tant que la calibration n'est pas terminée.</td>
+      <td>Le reste du code n'a jamais accès aux historiques bruts : il ne connaît que le seuil final.</td></tr>
+    <tr><td><code>obtenir_pitch_reference(self) -&gt; float</code></td><td>self &rarr; degrés</td>
+      <td>Accesseur du tangage de référence.</td>
+      <td>Sert à calculer &Delta;pitch = wrap180(pitch &minus; pitch&sub0;) sans exposer le détail de la calibration.</td></tr>
+  </table>
+
+  <h3>6.6 AnalyseurTemporel — <span class="petit">analyseur_temporel.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>reinitialiser(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Vider EMA, files glissantes et chronomètres.</td>
+      <td>Nécessaire à chaque (re)démarrage : sans cela, une ancienne fermeture en cours survivrait et fausserait la première seconde.</td></tr>
+    <tr><td><code>mettre_a_jour(self, t, ear, mar, seuil_ear) -&gt; Indicateurs</code></td>
+      <td>mesures &rarr; indicateurs</td>
+      <td>Exécuter la chaîne : lissage &rarr; PERCLOS &rarr; durée &rarr; fermetures longues &rarr; bâillements.</td>
+      <td>Appelée une fois par image après calibration ; <i>la</i> méthode du bloc 7, avec entrée/sortie explicites.</td></tr>
+    <tr><td><code>_lisser_ear(self, ear) -&gt; float</code></td><td>brut &rarr; lissé</td>
+      <td>EMA : s<sub>t</sub> = &alpha;&middot;x<sub>t</sub> + (1&minus;&alpha;)&middot;s<sub>t&minus;1</sub>, &alpha; = 0,4.</td>
+      <td>Filtre récursif à <b>une seule</b> valeur mémorisée (contrairement à une moyenne mobile) ; amortit le bruit du capteur et du tremblement des points.</td></tr>
+    <tr><td><code>_maj_perclos(self, t, ferme) -&gt; float</code></td><td>temps + bool &rarr; ratio</td>
+      <td>Ajouter (t, ferme) à un <code>deque</code>, retirer tout ce qui a plus de 60 s, calculer la proportion « fermé ».</td>
+      <td>PERCLOS = pourcentage de temps « œil fermé » : l'indicateur de somnolence le plus étudié. Le deque garantit un coût constant par image.</td></tr>
+    <tr><td><code>_maj_fermeture(self, t, ferme) -&gt; tuple[float,int]</code></td><td>temps + bool &rarr; (durée, nb)</td>
+      <td>Mémoriser le début de fermeture ; à la réouverture, compter comme « longue » si 0,5 s &le; durée &lt; 1,5 s ; purger celles de plus de 60 s.</td>
+      <td>Distingue clignement (0,1–0,4 s, ignoré) de fermeture longue (0,5–1,5 s, signe de fatigue). La fenêtre en secondes suit la cadence réelle.</td></tr>
+    <tr><td><code>_maj_baillements(self, t, mar) -&gt; int</code></td><td>temps + MAR &rarr; compteur</td>
+      <td>Chronométrer l'ouverture de bouche ; compter un bâillement si elle dure &ge; 1,2 s à la fermeture ; fenêtre 300 s.</td>
+      <td>Une parole ou un sourire ne tiennent pas 1,2 s : le seuil de durée filtre les faux bâillements. Fenêtre de 5 min cohérente avec la littérature.</td></tr>
+  </table>
+
+  <h3>6.7 Etat &amp; DecideurEtat — <span class="petit">decision.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>Etat.libelle (propriété)</code></td><td>enum &rarr; str</td>
+      <td>Texte d'affichage français accentué (« ÉVEILLÉ », « VISAGE PERDU ») alors que la valeur reste sans accent.</td>
+      <td>L'identifiant reste ASCII pour le code ; l'écran montre un libellé soigné.</td></tr>
+    <tr><td><code>decider(self, indicateurs, delta_pitch) -&gt; Etat</code></td>
+      <td>indicateurs + &Delta;pitch &rarr; état</td>
+      <td>Appliquer les règles dans l'ordre de gravité et renvoyer l'état.</td>
+      <td>Méthode <b>pure</b> (aucun état interne) : même entrée &rarr; même sortie, donc testable et démontrable au tableau.</td></tr>
+    <tr><td><code>_est_endormi(self, indicateurs, delta_pitch) -&gt; bool</code></td><td>&rarr; booléen</td>
+      <td><code>duree &ge; 1,5 s</code> OU (<code>duree &ge; 0,8 s</code> ET <code>|&Delta;pitch| &gt; 20&deg;</code>).</td>
+      <td>Isole la règle la plus grave pour l'expliquer seule à l'oral et la tester isolément.</td></tr>
+    <tr><td><code>_est_somnolent(self, indicateurs) -&gt; bool</code></td><td>&rarr; booléen</td>
+      <td><code>perclos &ge; 0,15</code> OU <code>longues &ge; 3</code> OU <code>baillements &ge; 2</code>.</td>
+      <td>Regroupe les trois signaux de fatigue « moyenne » ; appelé seulement si le conducteur n'est pas endormi.</td></tr>
+  </table>
+
+  <h3>6.8 GestionnaireAlerte — <span class="petit">alerte.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>initialiser(self) -&gt; None</code></td><td>self &rarr; rien / dégradé</td>
+      <td><code>pygame.mixer.init()</code>, charger les deux WAV, désactiver proprement si pas de carte son ou fichier manquant.</td>
+      <td>Un portable sans haut-parleur ne doit pas faire planter le système : alertes désactivées, avertissement affiché.</td></tr>
+    <tr><td><code>declencher_alerte_complete(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Si inactif et si <code>10 s</code> sont écoulées : activer le drapeau, lancer le thread de séquence.</td>
+      <td>Le drapeau empêche deux séquences simultanées ; le délai de 10 s empêche la répétition en boucle intolérable.</td></tr>
+    <tr><td><code>declencher_bip(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Jouer la sonnerie seule, au plus une fois par minute, si aucune alerte n'est en cours.</td>
+      <td>Réponse SOMNOLENT : informer sans la lourdeur du message vocal, avec une limite de fréquence explicite.</td></tr>
+    <tr><td><code>arreter(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Poser <code>evenement_arret</code> : la séquence s'interrompt à la prochaine attente et coupe le mixeur.</td>
+      <td>Exigence « s'arrête immédiatement dès que les yeux se rouvrent ». <code>Event.wait(durée)</code> est une pause <b>interruptible</b>.</td></tr>
+    <tr><td><code>obtenir_phase(self) -&gt; str</code></td><td>self &rarr; phase</td>
+      <td>Retourner INACTIF / SONNERIE / PAUSE / VOIX pour la carte ALERTE.</td>
+      <td>Rend la séquence visible à l'écran : la preuve, à l'oral, que la pause de 1 s existe bien entre son et voix.</td></tr>
+    <tr><td><code>_executer_sequence(self) -&gt; None</code></td><td>self &rarr; rien (thread)</td>
+      <td>SONNERIE &rarr; <code>wait(longueur_son + 1.0)</code> &rarr; VOIX &rarr; <code>wait(longueur_voix)</code> ; dans un <code>finally</code> : couper, noter l'heure, libérer le drapeau.</td>
+      <td>Le <code>finally</code> garantit que le drapeau est toujours libéré, même si un son manque : jamais d'alerte « gelée ».</td></tr>
+  </table>
+
+  <h3>6.9 MasqueVisage — <span class="petit">interface/masque_visage.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>dessiner(self, frame, points_px, couleur_etat, maillage, guides) -&gt; None</code></td>
+      <td>image + pts &rarr; image modifiée</td>
+      <td>Orchestrer : maillage translucide, puis éléments, puis yeux colorés, repères d'angle, guides.</td>
+      <td>Une seule porte d'entrée pour l'annotation ; l'ordre des calques est maîtrisé (maillage <i>sous</i> les contours nets).</td></tr>
+    <tr><td><code>_tracer_liaisons(self, image, liaisons, points_px, couleur, epaisseur) -&gt; None</code></td>
+      <td>paires d'indices &rarr; segments</td>
+      <td>Itérer sur les paires (a, b) et appeler <code>cv2.line</code> avec antialiasing.</td>
+      <td>Sous-élément partagé par le maillage, l'ovale, les yeux… : évite de dupliquer la boucle de tracé 7 fois.</td></tr>
+    <tr><td><code>_tracer_maillage_translucide(self, frame, points_px) -&gt; None</code></td><td>image &rarr; image</td>
+      <td>Tracer <code>FACEMESH_TESSELATION</code> sur une copie, puis fusion alpha <code>cv2.addWeighted(0.35 / 0.65)</code>.</td>
+      <td>La transparence montre le maillage <i>sans masquer</i> le visage : on voit le suivi et le visage en même temps.</td></tr>
+    <tr><td><code>_tracer_guides_centres(self, frame) -&gt; None</code></td><td>image &rarr; image</td>
+      <td>Dessiner croix horizontale/verticale + cercle centrés sur la zone vidéo.</td>
+      <td>Guides d'alignment : aident à se positionner et donnent l'allure « moniteur de géométrie » de la capture de référence.</td></tr>
+    <tr><td><code>_tracer_reperes_angle(self, frame, points_px) -&gt; None</code></td><td>pts &rarr; image</td>
+      <td>Calculer l'emprise du visage (min/max des points + marge) et dessiner 4 équerres d'angle.</td>
+      <td>Repère visuel du verrouillage du visage, repris de l'interface clinique de référence.</td></tr>
+  </table>
+
+  <h3>6.10 CartesDonnees — <span class="petit">interface/cartes_donnees.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>ajouter_ear(self, t, ear) -&gt; None</code></td><td>temps + valeur &rarr; rien</td>
+      <td>Pousser dans le <code>deque</code> de la courbe et purger ce qui a plus de 10 s.</td>
+      <td>L'historique d'affichage est <i>séparé</i> de l'analyse temporelle (PERCLOS) : changer la fenêtre de la courbe ne touche pas à la décision.</td></tr>
+    <tr><td><code>dessiner(self, zone, contexte) -&gt; None</code></td><td>bande + contexte &rarr; rien</td>
+      <td>Enchaîner les cinq cartes avec espacement régulier.</td>
+      <td>Point d'entrée unique du panneau ; l'ordre des cartes suit la logique du rapport (état &rarr; mesures &rarr; temps &rarr; alerte &rarr; FPS).</td></tr>
+    <tr><td><code>_dessiner_carte_etat(self, zone, contexte) -&gt; None</code></td><td>&rarr; rien</td>
+      <td>Carte « ÉTAT DU CONDUCTEUR » : grand libellé coloré + barre d'état.</td>
+      <td>L'information la plus importante doit être lisible à 2 m : grand corps, couleur d'état, libellé en majuscules espacées.</td></tr>
+    <tr><td><code>_dessiner_carte_mesures(self, zone, contexte) -&gt; None</code></td><td>&rarr; rien</td>
+      <td>EAR (valeur + seuil + barre), MAR, PERCLOS, durée de fermeture, tangage.</td>
+      <td>Montre les <i>données brutes</i> derrière la décision : le professeur voit l'EAR chuter avant que l'état ne change.</td></tr>
+    <tr><td><code>_dessiner_carte_analyse(self, zone, contexte) -&gt; None</code></td><td>&rarr; rien</td>
+      <td>Courbe de l'EAR sur les 10 dernières secondes + ligne horizontale du seuil.</td>
+      <td>Seule représentation temporelle : rend visibles le lissage EMA, la durée de fermeture et l'hystérésis. Cœur de la démonstration du bloc 7.</td></tr>
+    <tr><td><code>_dessiner_carte_alerte(self, zone, contexte) -&gt; None</code></td><td>&rarr; rien</td>
+      <td>Statut de la séquence : SONNERIE / PAUSE (1 s) / VOIX / INACTIF.</td>
+      <td>Prouve que la séquence en trois temps existe bien et s'interrompt ; matière directe pour l'explication orale du bloc 9.</td></tr>
+    <tr><td><code>_dessiner_carte_fps(self, zone, contexte) -&gt; None</code></td><td>&rarr; rien</td>
+      <td>Cadence instantanée lissée (FPS).</td>
+      <td>Vérifie la contrainte temps réel (&ge; 15 FPS) en conditions réelles, devant le professeur.</td></tr>
+    <tr><td><code>_barre_progression(self, image, x, y, l, h, ratio, couleur) -&gt; None</code></td>
+      <td>géométrie + ratio &rarr; rien</td>
+      <td>Dessiner une barre de progression fine (fond + remplissage).</td>
+      <td>Sous-élément graphique partagé par les mesures ; une seule implémentation à régler pour toutes les barres.</td></tr>
+  </table>
+
+  <h3>6.11 BarreControles — <span class="petit">interface/barre_controles.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>dessiner(self, zone, camera_active) -&gt; None</code></td><td>bande + état &rarr; rien</td>
+      <td>Dessiner les 3 interrupteurs, les 2 boutons et la mention de confidentialité ; mémoriser les rectangles cliquables.</td>
+      <td>Les rectangles sont calculés à chaque affichage puis stockés : le clic n'a qu'à comparer des coordonnées.</td></tr>
+    <tr><td><code>gerer_clic(self, x, y) -&gt; str|None</code></td><td>position &rarr; action / None</td>
+      <td>Tester chaque zone ; basculer un interrupteur ou renvoyer « demarrer » / « arreter ».</td>
+      <td>Traduit l'événement souris en intention métier ; l'application n'a jamais à connaître la géométrie des boutons.</td></tr>
+    <tr><td><code>_dessiner_interrupteur(self, image, x, y, libelle, actif) -&gt; None</code></td><td>&rarr; rien</td>
+      <td>Dessiner un interrupteur (rail + pastille) avec libellé en majuscules espacées.</td>
+      <td>OpenCV n'a pas de widgets : l'aspect « clinique » se construit à la main, une méthode = un style cohérent.</td></tr>
+    <tr><td><code>_dessiner_bouton(self, image, rect, libelle, actif, couleur) -&gt; None</code></td><td>&rarr; rien</td>
+      <td>Dessiner un bouton plein si actif, en retrait (grisé) sinon.</td>
+      <td>L'état visuel de DÉMARRER/ARRÊTER doit refléter l'état de la caméra pour éviter les clics inutiles.</td></tr>
+  </table>
+
+  <h3>6.12 TableauDeBord — <span class="petit">interface/tableau_de_bord.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>initialiser(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Allouer le canvas 1280&times;720 et calculer les emprises (vidéo, panneau, barre).</td>
+      <td>Les dimensions sont calculées une fois à partir de la configuration : pas de coordonnées magiques recopiées.</td></tr>
+    <tr><td><code>dessiner(self, frame, contexte) -&gt; ndarray</code></td><td>image + contexte &rarr; canvas</td>
+      <td>Effacer le fond, coller la vidéo (redimensionnée), appliquer le masque, les cartes, la barre, le badge.</td>
+      <td>Méthode appelée une fois par image ; retourne l'image à afficher sans effet de bord sur la vidéo d'origine.</td></tr>
+    <tr><td><code>gerer_clic(self, x, y) -&gt; str|None</code></td><td>position &rarr; action</td>
+      <td>Rediriger le clic vers la barre de contrôles (seule zone interactive).</td>
+      <td>Le compositionnement connaît la géométrie de la barre ; c'est le bon endroit pour router l'événement souris.</td></tr>
+    <tr><td><code>_coller_video(self, frame) -&gt; None</code></td><td>image &rarr; canvas modifié</td>
+      <td>Redimensionner en conservant le rapport d'aspect et centrer dans la zone vidéo (bandes noires éventuelles).</td>
+      <td>Le rapport 4:3 de la caméra ne correspond pas à la zone : déformer le visage fausserait la lecture du masque.</td></tr>
+    <tr><td><code>_dessiner_badge_visage(self, verrouille) -&gt; None</code></td><td>booléen &rarr; rien</td>
+      <td>Badge « VISAGE VERROUILLÉ » (point vert) ou « RECHERCHE… » en haut de la zone vidéo.</td>
+      <td>Réponse immédiate à la question « est-ce que le système me voit ? » — indispensable quand on teste les limites (lunettes, contre-jour).</td></tr>
+  </table>
+
+  <h3>6.13 Application — <span class="petit">application.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>__init__(self, configuration) -&gt; None</code></td><td>config &rarr; rien</td>
+      <td>Construire tous les modules partenaires avec la même configuration.</td>
+      <td>Injection de dépendance : l'oral et les tests peuvent fournir une configuration sur mesure sans toucher au code.</td></tr>
+    <tr><td><code>demarrer(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Valider, initialiser, boucler, puis toujours nettoyer (bloc <code>try/finally</code>).</td>
+      <td>Une seule méthode publique à appeler depuis <code>main.py</code> ; le <code>finally</code> libère caméra et fenêtres même en cas d'exception.</td></tr>
+    <tr><td><code>_initialiser_modules(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Charger le modèle, initialiser l'alerte et le tableau de bord, brancher la souris OpenCV.</td>
+      <td>Isole les étapes qui peuvent échouer (modèle absent, pas de carte son) au même endroit, avec des messages clairs.</td></tr>
+    <tr><td><code>_boucle_principale(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Tant que la fenêtre est ouverte : lire, traiter, gérer les alertes, dessiner, afficher, traiter souris/clavier.</td>
+      <td>Le cœur du programme, volontairement linéaire et court : chaque ligne correspond à un bloc du rapport. C'est le fil de l'explication orale.</td></tr>
+    <tr><td><code>_traiter_image(self, frame, t) -&gt; ContexteAffichage</code></td><td>image + temps &rarr; contexte</td>
+      <td>Détecter ; si visage : mesurer, calibrer ou analyser, décider ; sinon gérer VISAGE PERDU ; construire le contexte.</td>
+      <td>Une image &rarr; un contexte complet. Séparer « calculer » de « dessiner » permet de tester le pipeline sans aucune fenêtre.</td></tr>
+    <tr><td><code>_gerer_alertes(self, etat) -&gt; None</code></td><td>état &rarr; rien</td>
+      <td>ENDORMI &rarr; déclencher la séquence ; sinon &rarr; arrêter immédiatement ; SOMNOLENT &rarr; bip.</td>
+      <td>Le routage des états vers l'alerte au même endroit garantit qu'aucun état n'oublie son comportement sonore.</td></tr>
+    <tr><td><code>_nettoyer(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Fermer caméra, détecteur, mixeur et fenêtres OpenCV.</td>
+      <td>Arrêt propre exigé : libérer la caméra et les fenêtres à chaque sortie (touche Q, croix, bouton ARRÊTER, erreur).</td></tr>
+  </table>
+
+  <h3>6.14 GenerateurSons — <span class="petit">generer_sons.py</span></h3>
+  <table>
+    <tr><th style="width:26%">Signature</th><th style="width:19%">Entrée &rarr; Sortie</th><th>Rôle</th><th style="width:26%">Pourquoi</th></tr>
+    <tr><td><code>generer_sonnerie(self, chemin) -&gt; None</code></td><td>chemin &rarr; fichier WAV</td>
+      <td>Échantillonner s(t) = e<sup>&minus;t/&tau;</sup>&middot;[sin(2&pi;ft) + 0,5&middot;sin(2&pi;&middot;2f&middot;t)] à 44 100 Hz, normaliser, écrire en int16.</td>
+      <td>Cloche synthétisée sans binaire fourni : reproductible, explicable par une formule, modifiable (fréquence, &tau;) en un endroit.</td></tr>
+    <tr><td><code>generer_message(self, chemin) -&gt; None</code></td><td>texte &rarr; fichier WAV</td>
+      <td>Initialiser pyttsx3, sélectionner la voix « fr », débit 150, <code>save_to_file</code> + <code>runAndWait</code>.</td>
+      <td>Une seule génération à l'installation : ensuite la lecture est un simple <code>Sound.play()</code>, instantané et hors ligne.</td></tr>
+    <tr><td><code>verifier_ou_generer(self) -&gt; None</code></td><td>self &rarr; rien</td>
+      <td>Créer le dossier assets, ne générer que les fichiers manquants, signaler clairement une voix française absente.</td>
+      <td>Rend l'installation idempotente (ré-exécutable sans écraser) et transforme une configuration vocale défaillante en avertissement lisible.</td></tr>
+  </table>
+</section>
+
+<!-- ==================== 7. MODELES / BIBLIOTHEQUES / MOTS-CLES ==================== -->
+<section id="s7">
+  <h2><span class="num">7.</span>Modèles, bibliothèques et mots-clés</h2>
+  <p class="intro-section">Base de l'explication orale : pour chaque élément utilisé, <b>où</b> il est
+  employé et <b>ce qu'il apporte</b> au système (commentaires <code>APPORT :</code> à l'identique dans
+  le code de la Phase 2).</p>
+
+  <table>
+    <tr><th style="width:19%">Élément</th><th style="width:12%">Nature</th><th style="width:24%">Où (fichier &rarr; méthode)</th><th>Ce qu'il apporte / pourquoi ici</th></tr>
+    <tr><td class="gras">BlazeFace</td><td>CNN pré-entraîné</td><td>detection.py &rarr; <code>initialiser</code></td>
+      <td>Localise le visage en temps réel (léger, entrée 192&sup2;, ancres SSD + NMS pondéré). Nous ne l'entraînons pas : inférence uniquement.</td></tr>
+    <tr><td class="gras">Face Landmarker / FaceMesh-V2</td><td>CNN de régression</td><td>detection.py &rarr; <code>detecter</code></td>
+      <td>Régresse les <b>478 points 3D</b> (entr&eacute;e 256&sup2;) &rarr; matière première de toutes les mesures géométriques.</td></tr>
+    <tr><td class="gras">vision.FaceLandmarker</td><td>API Tasks MediaPipe</td><td>detection.py &rarr; <code>initialiser</code></td>
+      <td>Orchestre les deux réseaux + suivi + NMS. En mode VIDEO, le détecteur BlazeFace ne tourne qu'à l'apparition ou à la perte de suivi &rarr; cadence élevée.</td></tr>
+    <tr><td class="gras">RunningMode.VIDEO + detect_for_video</td><td>API Tasks</td><td>detection.py &rarr; <code>detecter</code></td>
+      <td>Horodatage en ms obligatoire et strictement croissant ; active le suivi entre images (tracking).</td></tr>
+    <tr><td class="gras">BaseOptions / FaceLandmarkerOptions</td><td>API Tasks</td><td>detection.py &rarr; <code>initialiser</code></td>
+      <td>Chargement du <code>.task</code> et réglage unique des confiances (0,5) et de <code>num_faces=1</code> (économise du calcul pour un conducteur seul).</td></tr>
+    <tr><td class="gras">mp.Image / ImageFormat.SRGB</td><td>API Tasks</td><td>detection.py &rarr; <code>detecter</code></td>
+      <td>Conteneur d'image RGB attendu par l'API ; oblige à la conversion BGR&rarr;RGB préalable (étape 2).</td></tr>
+    <tr><td class="gras">face_mesh_connections (FACEMESH_*)</td><td>Constantes</td><td>masque_visage.py &rarr; <code>__init__</code></td>
+      <td>Paires d'indices prédéfinies (maillage, ovale, yeux, sourcils, lèvres, nez, iris) : évite de coder à la main des centaines de liaisons. Import depuis <code>mediapipe.python.solutions.face_mesh_connections</code> (module de constantes, toujours présent en 0.10.x), avec repli si indisponible.</td></tr>
+    <tr><td class="gras">cv2.VideoCapture / read / release</td><td>OpenCV</td><td>acquisition.py</td>
+      <td>Pilote la webcam via le système d'exploitation ; fournit le couple (succès, image BGR).</td></tr>
+    <tr><td class="gras">cv2.cvtColor (COLOR_BGR2RGB)</td><td>OpenCV</td><td>application.py &rarr; <code>_traiter_image</code></td>
+      <td>Permutation de canaux : OpenCV livre B en premier, MediaPipe attend R en premier. Sans elle, les couleurs du réseau sont inversées &rarr; détection dégradée.</td></tr>
+    <tr><td class="gras">cv2.solvePnP</td><td>OpenCV (calibrage)</td><td>mesures.py &rarr; <code>calculer_angles_tete</code></td>
+      <td>Perspective-n-Point itératif : estime rotation et translation de la tête à partir de 6 points 3D&harr;2D &rarr; tangage/lacet/roulis.</td></tr>
+    <tr><td class="gras">cv2.Rodrigues</td><td>OpenCV</td><td>mesures.py &rarr; <code>calculer_angles_tete</code></td>
+      <td>Convertit le vecteur de rotation (axe, angle) en matrice 3&times;3, d'où se déduisent les angles d'Euler.</td></tr>
+    <tr><td class="gras">cv2.addWeighted</td><td>OpenCV</td><td>masque_visage.py &rarr; <code>_tracer_maillage_translucide</code></td>
+      <td>Fusion alpha : sortie = &alpha;&middot;calque + (1&minus;&alpha;)&middot;image, avec &alpha; = 0,35 &rarr; maillage translucide qui ne masque pas le visage.</td></tr>
+    <tr><td class="gras">cv2.putText / line / rectangle / circle</td><td>OpenCV</td><td>interface/*</td>
+      <td>Rendu clinique complet sans dépendance graphique externe. <i>Limite connue :</i> les polices Hershey n'acceptent que l'ASCII &rarr; libellés dessinés sans accents (voir choix&nbsp;9).</td></tr>
+    <tr><td class="gras">cv2.setMouseCallback</td><td>OpenCV</td><td>application.py &rarr; <code>_initialiser_modules</code></td>
+      <td>Transforme une image dessinée en tableau de bord interactif (interrupteurs, boutons) sans Qt ni Tkinter.</td></tr>
+    <tr><td class="gras">cv2.getWindowProperty</td><td>OpenCV</td><td>application.py &rarr; <code>_boucle_principale</code></td>
+      <td>Détecte la fermeture de la fenêtre par la croix (OpenCV ne lève aucune exception) &rarr; arrêt propre garanti.</td></tr>
+    <tr><td class="gras">NumPy (median, array, float64)</td><td>Calcul matriciel</td><td>calibration.py, mesures.py</td>
+      <td>Médiane robuste aux clignements ; tableau du modèle 3D ; arithmétique vectorielle des points.</td></tr>
+    <tr><td class="gras">NumPy + wave (synthèse)</td><td>Calcul + stdlib</td><td>generer_sons.py &rarr; <code>generer_sonnerie</code></td>
+      <td>Échantillonnage de la sinusoïde amortie et écriture WAV &rarr; aucun fichier binaire fourni, tout est reproductible.</td></tr>
+    <tr><td class="gras">collections.deque</td><td>Biblio standard</td><td>analyseur_temporel.py, cartes_donnees.py</td>
+      <td>File à taille glissante en O(1) : fenêtre PERCLOS (60 s), bâillements (300 s), courbe EAR (10 s). Un <code>list</code> forcerait des suppressions coûteuses en tête.</td></tr>
+    <tr><td class="gras">threading.Thread</td><td>Biblio standard</td><td>alerte.py &rarr; <code>declencher_alerte_complete</code></td>
+      <td>La séquence sonore tourne en parallèle de la boucle vidéo : l'image ne se fige jamais pendant une alerte.</td></tr>
+    <tr><td class="gras">threading.Event</td><td>Biblio standard</td><td>alerte.py</td>
+      <td>Interrupteur binaire : <code>evenement.wait(durée)</code> est une pause <b>interruptible</b> ; <code>set()</code> coupe l'alerte dès que les yeux se rouvrent.</td></tr>
+    <tr><td class="gras">pygame.mixer</td><td>pygame</td><td>alerte.py &rarr; <code>initialiser</code></td>
+      <td>Lecture de WAV sans bloquer le thread principal ; <code>mixer.stop()</code> coupe tout d'un coup à la réouverture des yeux.</td></tr>
+    <tr><td class="gras">pyttsx3 (SAPI5 / espeak)</td><td>Synthèse vocale</td><td>generer_sons.py &rarr; <code>generer_message</code></td>
+      <td>Voix française <b>hors ligne</b>, utilisée une seule fois pour générer <code>message.wav</code> ; ensuite plus aucune dépendance à la voix du système.</td></tr>
+    <tr><td class="gras">Médiane</td><td>Statistique</td><td>calibration.py &rarr; <code>finaliser</code></td>
+      <td>Valeur du milieu : ignore les clignements des 5 s de calibration, là où une moyenne serait tirée vers le bas et le seuil avec.</td></tr>
+    <tr><td class="gras">EMA (&alpha; = 0,4)</td><td>Traitement du signal</td><td>analyseur_temporel.py &rarr; <code>_lisser_ear</code></td>
+      <td>Lissage exponentiel récursif : une seule valeur mémorisée, pondération forte du présent, stabilité du seuil face au bruit du capteur.</td></tr>
+    <tr><td class="gras">PERCLOS</td><td>Indicateur de somnolence</td><td>analyseur_temporel.py &rarr; <code>_maj_perclos</code></td>
+      <td>Fraction du temps « œil fermé » sur 60 s : l'indicateur le plus étudié de la littérature sur la fatigue.</td></tr>
+    <tr><td class="gras">EAR / MAR</td><td>Géométrie</td><td>mesures.py &rarr; <code>calculer_ear</code>, <code>calculer_mar</code></td>
+      <td>Rapports hauteur/largeur : invariants à la distance à la caméra — on mesure une <i>forme</i>, pas une taille.</td></tr>
+    <tr><td class="gras">dataclass</td><td>typing</td><td>configuration.py, mesures.py, analyseur_temporel.py, contexte_affichage.py</td>
+      <td>Contrat « entrée &rarr; sortie » typé, nommé et lisible à l'oral ; auto-documenté par ses champs.</td></tr>
+    <tr><td class="gras">Enum</td><td>typing</td><td>decision.py &rarr; <code>Etat</code></td>
+      <td>Source unique des états possibles : plus de chaînes magiques, signalement des fautes de frappe.</td></tr>
+    <tr><td class="gras">NamedTuple</td><td>typing</td><td>detection.py &rarr; <code>Point3D</code></td>
+      <td>Point (x, y, z) immuable, léger, comparable à un tuple pour NumPy &rarr; objet MediaPipe non exposé au reste du code.</td></tr>
+    <tr><td class="gras">pytest</td><td>Tests</td><td>tests/*</td>
+      <td>Vérifie EAR, MAR, EMA, calibration et décision <b>sans caméra ni modèle</b> : la logique pur est testable en 1 s.</td></tr>
+    <tr><td class="gras">type hints + PEP 8</td><td>Style</td><td>tous les fichiers</td>
+      <td>Signature lisible à l'oral et dans l'IDE ; noms en français sans accents pour coller aux termes du rapport.</td></tr>
+  </table>
+</section>
+
+<!-- ==================== 8. ORDRE DE CODAGE ==================== -->
+<section id="s8">
+  <h2><span class="num">8.</span>Ordre de codage recommandé et critères de validation</h2>
+  <p class="intro-section">Ordre ascendant du pipeline (chaque étape valide avant la suivante).
+  Critère de validation = comment prouver, objectivement, que l'étape est juste avant de passer à la
+  suivante.</p>
+
+  <table>
+    <tr><th style="width:4%">#</th><th style="width:22%">Module &rarr; fichier</th><th style="width:37%">Critère de validation</th><th>Dépend de</th></tr>
+    <tr><td>1</td><td>Squelette &rarr; <code>configuration.py</code>, <code>main.py</code></td>
+      <td><code>python -c "from configuration import Configuration; print(Configuration().valider())"</code> &rarr; liste vide (ou messages français explicites si les fichiers manquent).</td><td>—</td></tr>
+    <tr><td>2</td><td>Acquisition &rarr; <code>acquisition.py</code></td>
+      <td>Mini-script d'essai : 30 images lues, FPS affichés, touche Q pour quitter ; débrancher la caméra &rarr; message clair, pas de trace.</td><td>1</td></tr>
+    <tr><td>3</td><td>Détection &rarr; <code>detection.py</code></td>
+      <td>Afficher par image : nombre de points (= 478) et temps d'inférence. Retirer le fichier <code>.task</code> &rarr; message d'erreur français au démarrage.</td><td>1, 2</td></tr>
+    <tr><td>4</td><td>EAR / MAR &rarr; <code>mesures.py</code></td>
+      <td>Imprimer EAR/MAR au console ; valeurs conformes au rapport (ouvert ~0,27, fermé ~0,08 ; MAR ~0,06 / ~0,58). <code>pytest tests/test_mesures.py</code> &rarr; vert.</td><td>3</td></tr>
+    <tr><td>5</td><td>Pose de la tête &rarr; <code>mesures.py</code> (suite)</td>
+      <td>Tête droite &rarr; tangage proche de 0&deg; (ou ~180&deg;, d'où la nécessité de <code>wrap180</code>) ; on penche la tête &rarr; |&Delta;pitch| croît de façon monotone. <code>pytest</code> &rarr; vert.</td><td>4</td></tr>
+    <tr><td>6</td><td>Calibration &rarr; <code>calibration.py</code></td>
+      <td>Injection simulée [0,30 ; 0,10 ; 0,30] (clignement) &rarr; m&eacute;diane 0,30, seuil 0,21. Injection [0,10 ; 0,12] &rarr; calibration refusée. <code>pytest tests/test_calibration.py</code> &rarr; vert.</td><td>4, 5</td></tr>
+    <tr><td>7</td><td>Analyse temporelle &rarr; <code>analyseur_temporel.py</code></td>
+      <td><code>pytest tests/test_analyseur_temporel.py</code> &rarr; vert sur : EMA (0,220 puis 0,168), durée, PERCLOS = 270/1800 = 0,15, fermeture longue, bâillement.</td><td>6</td></tr>
+    <tr><td>8</td><td>Décision &rarr; <code>decision.py</code></td>
+      <td><code>pytest tests/test_decision.py</code> &rarr; vert sur ENDORMI (1,5 s), ENDORMI (0,8 s + 25&deg;), SOMNOLENT (PERCLOS/longues/bâillements), ÉVEILLÉ, priorité de la règle grave.</td><td>7</td></tr>
+    <tr><td>9</td><td>Sons &rarr; <code>generer_sons.py</code></td>
+      <td><code>python generer_sons.py</code> &rarr; 2 WAV ; lecture dans un lecteur ; ré-exécution &rarr; rien n'est écrasé ; simulation d'absence de voix française &rarr; avertissement, pas de crash.</td><td>1</td></tr>
+    <tr><td>10</td><td>Alerte &rarr; <code>alerte.py</code></td>
+      <td>Test hors caméra : déclencher &rarr; son, puis 1 s exactes, puis voix ; poser l'arrêt pendant la pause &rarr; coupure immédiate ; deux déclenchements rapprochés &rarr; un seul ; re-test après 10 s &rarr; nouveau.</td><td>9</td></tr>
+    <tr><td>11</td><td>Masque &rarr; <code>interface/masque_visage.py</code></td>
+      <td>Capture d'écran : maillage translucide visible, ovale/sourcils/yeux/iris/lèvres/nez en couleurs distinctes, équerres d'angle, guides en croix, yeux verts.</td><td>3, 4</td></tr>
+    <tr><td>12</td><td>Cartes &rarr; <code>interface/cartes_donnees.py</code>, <code>contexte_affichage.py</code></td>
+      <td>Capture d'écran : 5 cartes cohérentes, barres de progression, courbe EAR + ligne de seuil, phases d'alerte lisibles.</td><td>8</td></tr>
+    <tr><td>13</td><td>Contrôles &rarr; <code>interface/barre_controles.py</code>, <code>tableau_de_bord.py</code></td>
+      <td>Clic DÉMARRER &rarr; caméra active ; ARRÊTER &rarr; caméra libérée ; les 3 interrupteurs basculent visiblement ; mention de confidentialité présente.</td><td>12</td></tr>
+    <tr><td>14</td><td>Intégration &rarr; <code>application.py</code> + tests + README + récapitulatif</td>
+      <td>Run complet 5 min : calibration &rarr; ÉVEILLÉ stable &rarr; fermeture 2 s &rarr; ENDORMI + séquence complète &rarr; réveil &rarr; coupure &rarr; rechute après 10 s &rarr; nouvelle alerte ; visage perdu 3 s &rarr; badge ; croix de fenêtre &rarr; libération complète ; <code>pytest</code> global &rarr; vert ; récapitulatif (fichiers, classes, méthodes, longueurs) vérifié par script.</td><td>1–13</td></tr>
+  </table>
+
+  <div class="note"><b>Stratégie de test.</b> Les 17 tests unitaires n'utilisent ni caméra ni modèle :
+  ils injectent des points et des chronomètres fabriqués. C'est ce qui permet de valider les blocs 5 à
+  8 en quelques secondes, et de répondre au professeur qui demande « et si je change le seuil ? » en
+  modifiant la configuration du test.</div>
+</section>
+
+<!-- ==================== 9. CHOIX JUSTIFIES ==================== -->
+<section id="s9">
+  <h2><span class="num">9.</span>Choix justifiés, écarts au rapport et points de vigilance</h2>
+  <p class="intro-section">Chaque écart par rapport au rapport de référence est assumé et expliqué.
+  C'est la matière attendue à l'oral face au jury : savoir <i>pourquoi</i> le système est fait ainsi.</p>
+
+  <h3>9.1 Neuf choix structurants</h3>
+  <ol class="choix">
+    <li><b>Architecture orientée classes</b> — le rapport est procédural (une suite de fonctions).
+      Les classes isolent chaque responsabilité : on peut tester la décision <i>sans</i> caméra, et
+      expliquer « entrée &rarr; traitement &rarr; sortie » classe par classe. Le coût (un peu plus de
+      fichiers) est largement compensé par la testabilité.</li>
+    <li><b>OpenCV pur pour l'interface</b> — pas de Qt, pas de Tkinter. Un canvas 1280&times;720 est
+      dessiné image par image (<code>rectangle</code>, <code>line</code>, <code>putText</code>) et rendu
+      interactif avec <code>setMouseCallback</code>. Une dépendance graphique de moins, un rendu
+      « clinique » entièrement maîtrisé, et l'application tourne partout où OpenCV tourne.</li>
+    <li><b>Libellés OpenCV sans accents</b> — les polices Hershey de <code>cv2.putText</code> ne
+      gèrent que l'ASCII. Plutôt que d'empiler des dessins de accents « à la main », les libellés
+      affichés à l'écran sont volontairement sans accent (« ETAT DU CONDUCTEUR », « CALIBRATION ») ;
+      les textes accentués restent dans l'énumération (<code>Etat.libelle</code>) et la documentation.
+      C'est un choix de fiabilité, pas une négligence.</li>
+    <li><b>Énumération <code>Etat</code> au lieu de chaînes</b> — une faute de frappe sur
+      « ENDORMI » ne provoque plus de silence d'alerte : l'éditeur signale la valeur inconnue.</li>
+    <li><b>Dataclasses de transfert</b> (<code>Mesures</code>, <code>Indicateurs</code>,
+      <code>ContexteAffichage</code>, <code>Point3D</code>) — le contrat entre blocs devient
+      nommé et typé. À l'oral, on pointe le champ au lieu de décrire un tuple anonyme à 9 positions.</li>
+    <li><b><code>cv2.solvePnP</code> tolère l'échec</b> — si <code>ok</code> est faux (points
+      dégénérés), la méthode renvoie <code>None</code> et l'application <b>conserve le dernier
+      tangage valide</b>. Une détection ratée ne doit jamais faire sauter une alerte en cours.</li>
+    <li><b>PERCLOS = fraction d'images sur une fenêtre glissante</b> (<code>deque</code> de 60 s) —
+      simple à expliquer (« quelle part du temps les yeux étaient fermés sur la dernière minute ? »),
+      O(1) par image, et strictement équivalent à la définition usuelle quand la cadence est régulière.</li>
+    <li><b>Import des connexions avec repli</b> —
+      <code>mediapipe.python.solutions.face_mesh_connections</code> est un module de constantes
+      toujours présent en 0.10.x mais non officiellement public : un <code>try/except ImportError</code>
+      bascule sur une table minimale (ovale + yeux) si la version change, sans planter le programme.</li>
+    <li><b>Nettoyage de l'arborescence</b> — le dossier vide
+      <code>FaceDetection/FaceDetection/</code> (avec son <code>main.py</code> de 0 octet) est supprimé
+      en Phase 2. Un dossier fantôme au même nom que le projet prête à confusion lors des dépôts et des
+      démonstrations.</li>
+  </ol>
+
+  <h3>9.2 Écarts assumés par rapport au rapport</h3>
+  <table>
+    <tr><th style="width:22%">Sujet</th><th style="width:30%">Rapport</th><th>Ce plan</th></tr>
+    <tr><td>Structure du code</td><td>Fonctions dans <code>main.py</code></td>
+      <td>19 classes réparties en 22 fichiers, <code>main.py</code> de ~20 lignes</td></tr>
+    <tr><td>Interface</td><td><code>cv2.putText</code> simple</td>
+      <td>Tableau de bord complet 1280&times;720 (cartes, courbe EAR, interrupteurs, clics)</td></tr>
+    <tr><td>Représentation de l'état</td><td>Chaînes <code>"EVEILLE"…</code></td>
+      <td><code>enum Etat</code> + propriété <code>libelle</code></td></tr>
+    <tr><td>Données entre blocs</td><td>Tuples positionnels</td>
+      <td>Dataclasses typées (<code>Mesures</code>, <code>Indicateurs</code>, <code>ContexteAffichage</code>)</td></tr>
+    <tr><td>Pose de la tête</td><td>Angles toujours calculés</td>
+      <td>Garde-fou <code>ok</code> : <code>None</code> &rarr; dernier pitch conservé</td></tr>
+    <tr><td>PERCLOS</td><td>Fenêtre de 60 s (détail omis)</td>
+      <td><code>deque</code> horodaté, rejet des images sans visage</td></tr>
+    <tr><td>Accents à l'écran</td><td>Non discuté</td>
+      <td>ASCII forcé par <code>putText</code>, justification explicite (choix 3)</td></tr>
+    <tr><td>Vibreur</td><td>Mentionné comme exclusion</td>
+      <td>Exclu : seuls sonnerie + bip + voix (pas de canal haptique)</td></tr>
+    <tr><td>Nombre d'or</td><td>Mentionné en introduction</td>
+      <td>Non implémenté : hors périmètre du suivi de somnolence, le masque reste un affichage</td></tr>
+    <tr><td>Arborescence</td><td>Non détaillée</td>
+      <td>25 emplacements fixés + dossier fantôme <code>FaceDetection/FaceDetection/</code> supprimé</td></tr>
+  </table>
+
+  <h3>9.3 Points de vigilance pour la Phase 2</h3>
+  <ol class="vigilance">
+    <li><b>Horodatage strictement croissant</b> — <code>detect_for_video</code> exige des millisecondes
+      strictement croissants. Utiliser <code>(time.perf_counter() - t0) * 1000</code> et jamais la date
+      du système (qui peut reculer).</li>
+    <li><b>Aucune mesure hors calibration</b> — avant la fin des 5 s, l'EAR/le MAR sont calculés pour
+      l'affichage, mais <b>jamais</b> envoyés à l'analyseur : sinon un clignement de calibration
+      provoquerait une fausse alerte au démarrage.</li>
+    <li><b>Dégagement de l'alerte garanti</b> — le <code>finally</code> du thread de séquence libère
+      toujours le drapeau et coupe le mixeur : jamais d'alerte « gelée » après un fichier manquant.</li>
+    <li><b>Caméra libérée à chaque sortie</b> — touche Q, croix de fenêtre, bouton ARRÊTER, exception :
+      toutes les sorties passent par <code>_nettoyer()</code> (<code>release()</code>,
+      <code>destroyAllWindows()</code>, <code>mixer.quit()</code>).</li>
+    <li><b>Modèle non versionné</b> — <code>face_landmarker.task</code> (~3,8 Mo) est téléchargé au
+      premier lancement (URL officielle Google) ou par le README ; il n'est pas commité. Un fichier
+      manquant produit un message français, pas un traceback.</li>
+    <li><b>Voix française absente</b> — si <code>pyttsx3</code> ne trouve aucune voix « fr », la
+      génération du message vocal échoue <i>avec un avertissement lisible</i> ; la sonnerie reste
+      jouable seule. Le système ne doit jamais être inutilisable pour cause de voix manquante.</li>
+    <li><b>Contrainte de taille</b> — aucun fichier Python au-delà de 500 lignes ; au-delà de ~150,
+      revoir le découpage (c'est le cas de <code>tableau_de_bord.py</code> et
+      <code>application.py</code> qui sont les plus exposés).</li>
+    <li><b>Couverture des tests</b> — 17 tests sur les blocs purs (EAR, MAR, EMA, calibration,
+      analyseur, décision, séquence d'alerte avec mixer simulé). La couverture visée est
+      <b>&ge; 80 %</b> des lignes de la logique métier (hors interface).</li>
+  </ol>
+
+  <div class="note fin"><b>Récapitulatif Phase 1.</b> Un fichier <code>docs/plan_conception.html</code>
+  autonome (CSS intégré, aucune ressource externe) : 9 sections, 19 fiches de classes, 69 méthodes
+  décrites, 25 emplacements de fichiers, 14 étapes de réalisation avec critères de validation,
+  bibliothèque complète avec le rôle de chaque élément, et les écarts assumés. Ce document est la
+  référence contractuelle de la Phase 2 : chaque fichier implémenté devra pouvoir être rapproché
+  d'une fiche, et chaque modification devra être justifiée à l'oral.</div>
+</section>
+
+<footer>
+  <p>Plan de conception — Système de détection de somnolence au volant ·
+  TP Intelligence Artificielle · Phase 1 sur 2 · Document contractuel pour la Phase 2 (implémentation).</p>
+  <p>Pipeline : MediaPipe Face Landmarker (478 points) &rarr; EAR / MAR / PnP &rarr; calibration 5 s
+  &rarr; analyse temporelle (EMA, PERCLOS, durées) &rarr; décision ordonnée &rarr; alerte séquentielle
+  (sonnerie &rarr; 1 s &rarr; message vocal) — traitement 100 % local, aucune vidéo enregistrée.</p>
+</footer>
+
+</body>
+</html>

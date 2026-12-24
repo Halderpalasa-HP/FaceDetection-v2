@@ -1,0 +1,22 @@
+# Environnement Python
+venv/
+.venv/
+env/
+
+# Caches et bytecode
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Images locales / captures
+*.jpg
+*.jpeg
+*.png
+
+# IDE
+.idea/
+.vscode/
+*.log
